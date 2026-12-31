@@ -132,26 +132,29 @@
     @keyframes pop { to { transform: scale(1.6); opacity: 0; } }
 
     .phase-banner {
-      position: absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-      font-family: var(--mono); font-size: 1.3rem; letter-spacing: .16em; text-transform: uppercase;
-      color: var(--cyan); text-shadow: 0 0 24px rgba(61,240,255,.7);
-      background: rgba(3,11,24,.9); border:1px solid var(--cyan); padding:14px 24px; border-radius:4px;
+      position: absolute; left:50%; bottom: 10px; transform:translateX(-50%);
+      font-family: var(--mono); font-size: .88rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--cyan); text-shadow: 0 0 18px rgba(61,240,255,.7);
+      background: rgba(3,11,24,.94); border:1px solid var(--cyan); padding:9px 16px; border-radius:4px;
       z-index: 6; opacity: 0; pointer-events: none; transition: opacity .25s ease; text-align:center;
+      white-space: nowrap; max-width: 94%;
     }
     .phase-banner.show { opacity: 1; }
 
     .fake-alert {
-      position: absolute; left:50%; top:56%; transform:translate(-50%,-50%);
-      width: min(340px, 88%); padding: 16px 18px;
+      position: absolute; left:50%; bottom: 10px; transform:translateX(-50%);
+      width: min(380px, 92%); padding: 11px 14px;
       background: rgba(30, 8, 26, .96); border:1px solid var(--hot); border-radius:4px;
-      box-shadow: 0 0 30px rgba(255,92,168,.3); z-index: 5;
-      font-family: var(--mono); font-size: .82rem; line-height:1.5;
+      box-shadow: 0 0 24px rgba(255,92,168,.3); z-index: 5;
+      font-family: var(--mono); font-size: .76rem; line-height:1.45;
+      pointer-events: none;
     }
-    .fake-alert strong { color: var(--hot); letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:8px; }
+    .fake-alert strong { color: var(--hot); letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:5px; }
     .fake-alert button {
-      margin-top: 10px; padding: 6px 12px; background: transparent;
+      pointer-events: auto;
+      margin-top: 8px; padding: 5px 10px; background: transparent;
       border:1px solid var(--muted); color:var(--muted); font-family:var(--mono);
-      font-size:.75rem; cursor:pointer; border-radius:3px;
+      font-size:.72rem; cursor:pointer; border-radius:3px;
     }
     .fake-alert button:hover { color:var(--ink); border-color:var(--ink); }
 
@@ -335,7 +338,7 @@
       const aw = arena.clientWidth, ah = arena.clientHeight;
       const bw = el.offsetWidth || 160, bh = el.offsetHeight || 56;
       const x = margin + Math.random() * Math.max(10, aw - bw - margin * 2);
-      const y = 32 + Math.random() * Math.max(10, ah - bh - 46);
+      const y = 32 + Math.random() * Math.max(10, ah - bh - 100);
       el.style.left = Math.round(x) + 'px';
       el.style.top = Math.round(y) + 'px';
     }

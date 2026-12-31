@@ -63,6 +63,7 @@
       background-size: 100% 100%, 30px 30px, 30px 30px, 100% 100%;
       box-shadow: 0 0 30px rgba(61,240,255,.07);
       user-select: none;
+      touch-action: none;
     }
     .arena::before {
       content: "BUTTON CONTAINMENT UNIT · IT CAN SEE YOU";
@@ -115,6 +116,7 @@
       cursor: pointer;
       z-index: 6;
       box-shadow: 0 0 0 8px rgba(255,59,92,.14), 0 0 46px rgba(255,59,92,.5), inset 0 -10px 24px rgba(0,0,0,.35);
+      touch-action: none;
     }
     #theButton::before {
       content: "";
@@ -152,6 +154,7 @@
       white-space: nowrap;
       box-shadow: 0 0 18px rgba(77,255,158,.35);
       animation: decoyIn .16s ease-out;
+      touch-action: none;
     }
     @keyframes decoyIn { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .decoy:hover { box-shadow: 0 0 28px rgba(77,255,158,.75); }
@@ -640,18 +643,19 @@
       }, 1000);
     }
 
-    // proximity + ambush logic (fires on movement AND right before a click lands)
-    function reactToCursor(x, y, isPress) {
+    // proximity + ambush logic (works for mouse AND touch via pointer events)
+    function reactToCursor(x, y, isPress, target) {
       if (!S || !S.running) return;
       lastCursor = { x, y };
-      const ar = arena.getBoundingClientRect();
 
-      // ambush nearby green decoys
+      // ambush nearby green decoys — but a direct tap/click on a decoy counts as a smash, not an ambush
       const now = Date.now();
       if (now - S.lastAmbush > 750) {
         for (const d of arena.querySelectorAll('.decoy:not(.pop):not(.windup)')) {
           const dr = d.getBoundingClientRect();
           const dx = dr.left + dr.width / 2, dy = dr.top + dr.height / 2;
+          const directHit = target === d || (x >= dr.left && x <= dr.right && y >= dr.top && y <= dr.bottom);
+          if (directHit && isPress) continue;
           if (Math.hypot(x - dx, y - dy) < 58) {
             S.lastAmbush = now;
             ambush(d);
@@ -660,7 +664,7 @@
         }
       }
 
-      // impossible button: dodge whenever cursor is near, including on mousedown
+      // impossible button: dodge whenever the cursor/finger is near, including before a tap lands
       const br = theButton.getBoundingClientRect();
       const cx = br.left + br.width / 2, cy = br.top + br.height / 2;
       const radius = isGreen() ? 900 : currentPhase().dodge + (isPress ? 120 : 0);
@@ -674,10 +678,8 @@
       }
     }
 
-    arena.addEventListener('pointermove', (e) => reactToCursor(e.clientX, e.clientY, false));
-    arena.addEventListener('mousemove', (e) => reactToCursor(e.clientX, e.clientY, false));
-    arena.addEventListener('pointerdown', (e) => reactToCursor(e.clientX, e.clientY, true), true);
-    arena.addEventListener('mousedown', (e) => reactToCursor(e.clientX, e.clientY, true), true);
+    arena.addEventListener('pointermove', (e) => reactToCursor(e.clientX, e.clientY, false, e.target));
+    arena.addEventListener('pointerdown', (e) => reactToCursor(e.clientX, e.clientY, true, e.target), true);
 
     // if a click still lands on the button, that's hacking
     theButton.addEventListener('click', (e) => {

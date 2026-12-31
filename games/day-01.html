@@ -14,6 +14,7 @@
       --muted: #7fa8cc;
       --dim: #3c6791;
       --hot: #ff3b5c;
+      --green: #4dff9e;
       --warn: #ffd86a;
       --mono: "Consolas", "Courier New", ui-monospace, monospace;
     }
@@ -46,10 +47,11 @@
     .stat .value { font-family:var(--mono); font-size:1.35rem; font-weight:700; color:var(--cyan); white-space:nowrap; }
     .stat .value.warn { color:var(--warn); }
     .stat .value.small { font-size:.95rem; padding-top:4px; }
+    .stat .value.green { color:var(--green); }
 
     .arena {
       position: relative;
-      height: 460px;
+      height: 480px;
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: 4px;
@@ -63,7 +65,7 @@
       user-select: none;
     }
     .arena::before {
-      content: "CONTAINMENT FIELD // DO NOT BREACH";
+      content: "CONTAINMENT FIELD // IMPOSSIBLE TO PRESS";
       position: absolute; top: 12px; left: 14px;
       font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--dim);
       pointer-events: none;
@@ -76,6 +78,19 @@
       60% { transform: translate(-4px, -2px); }
       80% { transform: translate(4px, 3px); }
     }
+
+    /* LIVE SCORE — TOP RIGHT */
+    .score {
+      position: absolute; top: 10px; right: 12px; z-index: 4;
+      background: rgba(3, 11, 24, .88); border: 1px solid var(--line);
+      border-radius: 4px; padding: 8px 12px; text-align: right;
+      font-family: var(--mono); pointer-events: none;
+      box-shadow: 0 0 18px rgba(61,240,255,.08);
+    }
+    .score-row { display:flex; justify-content:space-between; gap:16px; align-items:baseline; line-height:1.5; }
+    .score-row span { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .score-row strong { font-size: 1rem; color: var(--cyan); }
+    .score-row strong.green { color: var(--green); }
 
     /* THE BIG RED BUTTON */
     #theButton {
@@ -98,9 +113,8 @@
       justify-content: center;
       padding: 16px;
       cursor: pointer;
-      z-index: 3;
+      z-index: 6;
       box-shadow: 0 0 0 8px rgba(255,59,92,.14), 0 0 46px rgba(255,59,92,.5), inset 0 -10px 24px rgba(0,0,0,.35);
-      transition: left .09s linear, top .09s linear, transform .1s ease;
     }
     #theButton::before {
       content: "";
@@ -108,56 +122,61 @@
       border: 2px dashed rgba(255,92,168,.32);
       pointer-events: none;
     }
-    #theButton:hover {
-      box-shadow: 0 0 0 10px rgba(255,59,92,.22), 0 0 62px rgba(255,59,92,.7), inset 0 -10px 24px rgba(0,0,0,.35);
+    #theButton.green {
+      border-color: #b9ffd8;
+      background: radial-gradient(circle at 35% 28%, #a6ffd0 0%, #24e07a 48%, #0a7a42 100%);
+      color: #032412;
+      box-shadow: 0 0 0 10px rgba(77,255,158,.2), 0 0 66px rgba(77,255,158,.75), inset 0 -10px 24px rgba(0,0,0,.25);
+      animation: greenPulse .5s ease-in-out infinite alternate;
     }
-    #theButton.disguised {
-      width: auto; height: auto; padding: 8px 13px; border-radius: 5px;
-      border: 1px dashed #4d8dff; background: rgba(13,40,72,.9); color: #9fd0ff;
-      box-shadow: none; font-size: .75rem; font-weight: 400;
-    }
-    #theButton.disguised::before { display: none; }
-    #theButton.bait {
-      animation: baitPulse .7s ease-in-out infinite alternate;
-    }
-    @keyframes baitPulse {
-      to { box-shadow: 0 0 0 16px rgba(255,216,106,.2), 0 0 70px rgba(255,216,106,.7), inset 0 -10px 24px rgba(0,0,0,.35); }
+    #theButton.green::before { border-color: rgba(77,255,158,.55); }
+    @keyframes greenPulse {
+      to { box-shadow: 0 0 0 16px rgba(77,255,158,.28), 0 0 86px rgba(77,255,158,.9), inset 0 -10px 24px rgba(0,0,0,.25); }
     }
 
+    /* GREEN DECOYS */
     .decoy {
       position: absolute;
-      padding: 8px 13px;
-      border-radius: 5px;
-      border: 1px dashed #4d8dff;
-      background: rgba(13, 40, 72, .85);
-      color: #9fd0ff;
+      padding: 9px 15px;
+      border-radius: 6px;
+      border: 2px solid #b9ffd8;
+      background: linear-gradient(160deg, #1fc46d, #0d7c46);
+      color: #032412;
       font-family: var(--mono);
-      font-size: .75rem;
-      letter-spacing: .05em;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
       cursor: pointer;
-      z-index: 2;
+      z-index: 3;
       white-space: nowrap;
+      box-shadow: 0 0 18px rgba(77,255,158,.35);
+      animation: decoyIn .16s ease-out;
     }
-    .decoy:hover { border-color: var(--cyan); color: var(--cyan); }
+    @keyframes decoyIn { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .decoy:hover { box-shadow: 0 0 28px rgba(77,255,158,.75); }
+    .decoy.windup { animation: windup .16s steps(2) infinite; }
+    @keyframes windup { 50% { transform: scale(1.15); background: #ffd86a; border-color: #fff; } }
     .decoy.pop { animation: pop .18s ease forwards; pointer-events: none; }
     @keyframes pop { to { transform: scale(1.6); opacity: 0; } }
 
-    /* notices live at the bottom, outside the button's movement area, and are click-through */
+    /* notices stay at the bottom, outside the button's movement area, click-through */
     .phase-banner {
       position: absolute; left:50%; bottom: 10px; transform:translateX(-50%);
       font-family: var(--mono); font-size: .88rem; letter-spacing: .14em; text-transform: uppercase;
       color: var(--cyan); text-shadow: 0 0 18px rgba(61,240,255,.7);
       background: rgba(3,11,24,.94); border:1px solid var(--cyan); padding:9px 16px; border-radius:4px;
-      z-index: 6; opacity: 0; pointer-events: none; transition: opacity .25s ease; text-align:center;
+      z-index: 8; opacity: 0; pointer-events: none; transition: opacity .25s ease; text-align:center;
       white-space: nowrap; max-width: 94%;
     }
     .phase-banner.show { opacity: 1; }
+    .phase-banner.green { color: var(--green); border-color: var(--green); text-shadow: 0 0 18px rgba(77,255,158,.7); }
 
     .fake-alert {
       position: absolute; left:50%; bottom: 10px; transform:translateX(-50%);
       width: min(380px, 92%); padding: 11px 14px;
       background: rgba(30, 8, 26, .96); border:1px solid var(--hot); border-radius:4px;
-      box-shadow: 0 0 24px rgba(255,59,92,.3); z-index: 5;
+      box-shadow: 0 0 24px rgba(255,59,92,.3); z-index: 7;
       font-family: var(--mono); font-size: .76rem; line-height:1.45;
       pointer-events: none;
     }
@@ -205,7 +224,7 @@
 
     @media (max-width: 780px) {
       .hud { grid-template-columns: repeat(3, 1fr); }
-      .arena { height: 480px; }
+      .arena { height: 500px; }
       #theButton { width: 140px; height: 140px; font-size: .78rem; }
     }
   </style>
@@ -218,27 +237,32 @@
     </div>
 
     <h1>do not <span>press the button</span></h1>
-    <p class="sub">survive 5 minutes without pressing the big red button. it sits still until you get close — then it runs.</p>
+    <p class="sub">it is impossible to hit. it turns green and becomes more impossible. green boxes are decoys — but it ambushes them.</p>
 
     <div class="hud">
       <div class="stat"><div class="label">time left</div><div class="value" id="timer">5:00</div></div>
       <div class="stat"><div class="label">phase</div><div class="value small" id="phaseText">1 / 5 · polite</div></div>
       <div class="stat"><div class="label">dodges</div><div class="value" id="dodgeText">0</div></div>
-      <div class="stat"><div class="label">decoys smashed</div><div class="value" id="smashText">0</div></div>
+      <div class="stat"><div class="label">ambushes</div><div class="value green" id="ambushText">0</div></div>
       <div class="stat"><div class="label">best survival</div><div class="value small" id="bestText">—</div></div>
     </div>
 
     <div class="arena" id="arena">
+      <div class="score" id="score">
+        <div class="score-row"><span>survival</span><strong id="scoreTime">0:00</strong></div>
+        <div class="score-row"><span>decoys</span><strong class="green" id="scoreDecoys">0</strong></div>
+      </div>
+
       <button id="theButton" class="hidden">DO NOT PRESS</button>
       <div class="phase-banner" id="phaseBanner"></div>
       <div class="fake-alert hidden" id="fakeAlert"></div>
 
       <div class="overlay" id="startOverlay">
         <h2>the rules (there is only one)</h2>
-        <p><strong>do not press the big red button.</strong> not once, for 5 full minutes.<br>
-        it won't move until your cursor gets near. then it runs away, taunts you, and occasionally tries to trick you.<br>
-        the small dashed boxes are decoys — smash those as much as you like.<br>
-        clicking empty space counts as flinching. the button is keeping score.</p>
+        <p><strong>do not press the big red button.</strong> it dodges everything — you literally cannot hit it.<br>
+        sometimes it turns <strong>green</strong> and becomes even more impossible.<br>
+        <strong>green boxes</strong> are decoys: smash them fast, because the red button will <strong>ambush</strong> them and take their place.<br>
+        if you do manage to hit it, we're assuming you're hacking.</p>
         <button class="btn" id="startBtn">i can resist</button>
       </div>
 
@@ -247,7 +271,7 @@
         <div class="rank" id="endRank"></div>
         <div class="rank-sub" id="endRankSub"></div>
         <div class="stats-line" id="endStats"></div>
-        <button class="btn" id="restartBtn">try again (don't press it)</button>
+        <button class="btn" id="restartBtn">try again</button>
       </div>
     </div>
 
@@ -259,24 +283,23 @@
       <div class="log" id="log"><div>system standby. the button is waiting patiently.</div></div>
     </div>
 
-    <div class="small">it can see your cursor. it will not come to you. you have to go to it.</div>
+    <div class="small">survival time and decoys are your score. sitting still won't impress anyone.</div>
   </div>
 
   <script>
     const PHASES = [
-      { at: 0,   name: "polite",     dodge: 130, taunts: ["DO NOT PRESS", "SERIOUSLY NO", "PLEASE DON'T", "NOT THAT ONE", "STAY BACK", "I'M JUST A BUTTON"] },
-      { at: 60,  name: "persistent", dodge: 160, taunts: ["STILL DON'T", "WHY ARE YOU STARING", "NOPE", "I DARE YOU", "DON'T EVEN", "TOO SLOW"] },
-      { at: 120, name: "desperate",  dodge: 190, taunts: ["PLEASE. NO.", "I'LL DO ANYTHING", "JUST ONE? NO", "I'M LONELY", "DON'T LEAVE ME", "WAIT COME BACK"] },
-      { at: 180, name: "unhinged",   dodge: 220, taunts: ["NO!! YES!! NO!!", "I DON'T KNOW", "EVERYONE PRESSES", "YOU'RE NOT SPECIAL", "STOP IT", "PRESS ME? NO!"] },
-      { at: 240, name: "final scam", dodge: 250, taunts: ["ALMOST THERE...", "I'LL HOLD STILL 😈", "TOTALLY SAFE", "60 SECONDS LEFT", "DON'T BLOW IT", "LAST CHANCE"] }
+      { at: 0,   name: "polite",     dodge: 180, taunts: ["DO NOT PRESS", "SERIOUSLY NO", "PLEASE DON'T", "NOT THAT ONE", "STAY BACK", "IMPOSSIBLE"] },
+      { at: 60,  name: "persistent", dodge: 230, taunts: ["STILL DON'T", "WHY ARE YOU STARING", "NOPE", "I DARE YOU", "TOO SLOW", "CAN'T TOUCH ME"] },
+      { at: 120, name: "desperate",  dodge: 280, taunts: ["PLEASE. NO.", "I'LL DO ANYTHING", "JUST ONE? NO", "MISS ME", "FASTER!", "WAIT COME BACK"] },
+      { at: 180, name: "unhinged",   dodge: 340, taunts: ["NO!! YES!! NO!!", "I DON'T KNOW", "STOP IT", "YOU'RE NOT SPECIAL", "UNTOUCHABLE", "PRESS ME? NO!"] },
+      { at: 240, name: "final scam", dodge: 400, taunts: ["ALMOST THERE...", "I'LL HOLD STILL 😈", "TOTALLY SAFE", "60 SECONDS LEFT", "DON'T BLOW IT", "NICE TRY"] }
     ];
-
+    const GREEN_TAUNTS = ["IMPOSSIBLE", "GREEN = NO", "CAN'T TOUCH", "TOO LATE", "LITERALLY NO", "NICE TRY"];
     const DECOY_LABELS = [
-      "smash me", "totally safe", "not the real one", "free cookie",
-      "decoy #404", "delete me", "safe button", "definitely fine",
-      "press this instead", "extra points", "not suspicious at all"
+      "smash me", "totally safe", "free cookie", "not suspicious",
+      "decoy #404", "delete me", "safe button", "extra points",
+      "press this", "click fast", "harmless"
     ];
-
     const LOSS_RANKS = [
       { max: 10,  rank: "ZERO SELF CONTROL", sub: "the button is embarrassed for you." },
       { max: 60,  rank: "EASY TARGET", sub: "a five minute challenge and you folded immediately." },
@@ -295,20 +318,23 @@
     const timerEl = document.getElementById('timer');
     const phaseText = document.getElementById('phaseText');
     const dodgeText = document.getElementById('dodgeText');
-    const smashText = document.getElementById('smashText');
+    const ambushText = document.getElementById('ambushText');
     const bestText = document.getElementById('bestText');
+    const scoreTime = document.getElementById('scoreTime');
+    const scoreDecoys = document.getElementById('scoreDecoys');
     const soundBtn = document.getElementById('soundBtn');
 
     let S = null;
     let mainTimer = null;
+    let decoyTimer = null;
+    let greenTimer = null;
     let bannerTimer = null;
     let alertTimer = null;
     let audioCtx = null;
     let soundOn = true;
+    let lastCursor = null;
 
-    function fmt(s) {
-      return Math.floor(s / 60) + ':' + String(Math.max(0, s % 60)).padStart(2, '0');
-    }
+    function fmt(s) { return Math.floor(s / 60) + ':' + String(Math.max(0, s % 60)).padStart(2, '0'); }
 
     function say(msg) {
       const d = document.createElement('div');
@@ -323,8 +349,7 @@
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
+        osc.type = type; osc.frequency.value = freq;
         gain.gain.setValueAtTime(vol, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
         osc.connect(gain); gain.connect(audioCtx.destination);
@@ -343,13 +368,28 @@
       bestText.textContent = b ? fmt(Math.min(300, b)) : '—';
     }
 
-    function spot(margin = 14) {
+    function isGreen() { return !!(S && S.greenUntil && Date.now() < S.greenUntil); }
+
+    function randomSpot(el = theButton) {
       const aw = arena.clientWidth, ah = arena.clientHeight;
-      const bw = theButton.offsetWidth || 170, bh = theButton.offsetHeight || 170;
+      const bw = el.offsetWidth || 170, bh = el.offsetHeight || 170;
       return {
-        x: margin + Math.random() * Math.max(10, aw - bw - margin * 2),
-        y: 32 + Math.random() * Math.max(10, ah - bh - 100)
+        x: 14 + Math.random() * Math.max(10, aw - bw - 28),
+        y: 34 + Math.random() * Math.max(10, ah - bh - 110)
       };
+    }
+
+    function farthestSpot(clientX, clientY) {
+      const ar = arena.getBoundingClientRect();
+      const bw = theButton.offsetWidth || 170, bh = theButton.offsetHeight || 170;
+      let best = null, bestDist = -1;
+      for (let i = 0; i < 12; i++) {
+        const c = randomSpot();
+        const cx = ar.left + c.x + bw / 2, cy = ar.top + c.y + bh / 2;
+        const dist = Math.hypot(clientX - cx, clientY - cy);
+        if (dist > bestDist) { bestDist = dist; best = c; }
+      }
+      return best;
     }
 
     function place(el, x, y) {
@@ -364,28 +404,64 @@
       return p;
     }
 
-    function showBanner(text, ms = 2100) {
+    function showBanner(text, ms = 2100, green = false) {
       phaseBanner.textContent = text;
-      phaseBanner.classList.add('show');
+      phaseBanner.className = 'phase-banner show' + (green ? ' green' : '');
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => phaseBanner.classList.remove('show'), ms);
     }
 
-    function setButtonLook(mode) {
-      theButton.classList.remove('disguised', 'bait');
-      if (mode === 'disguised') {
-        theButton.classList.add('disguised');
-        theButton.textContent = 'decoy (safe)';
-      } else if (mode === 'bait') {
-        theButton.classList.add('bait');
-        theButton.textContent = '$1,000,000';
+    function setLook(mode) {
+      theButton.classList.remove('green');
+      if (mode === 'green') {
+        theButton.classList.add('green');
+        theButton.textContent = GREEN_TAUNTS[Math.floor(Math.random() * GREEN_TAUNTS.length)];
       } else {
         const p = currentPhase();
         theButton.textContent = p.taunts[Math.floor(Math.random() * p.taunts.length)];
       }
     }
 
-    function spawnDecoy(at) {
+    function renderScore() {
+      const elapsed = 300 - S.timeLeft;
+      scoreTime.textContent = fmt(elapsed);
+      scoreDecoys.textContent = S.smashed;
+      dodgeText.textContent = S.dodges;
+      ambushText.textContent = S.ambushes;
+    }
+
+    function dodgeAway(clientX, clientY) {
+      if (!S || !S.running) return;
+      const spot = farthestSpot(clientX, clientY);
+      if (!spot) return;
+      place(theButton, spot.x, spot.y);
+      S.dodges += 1;
+      if (!isGreen()) setLook('normal');
+      beep(700, 0.035, 'square', 0.02);
+      renderScore();
+      if (S.dodges === 1) say('impossible to hit. it only moves to get further from you.');
+      else if (S.dodges % 10 === 0) say('dodged ' + S.dodges + ' times. still untouched.');
+    }
+
+    function startGreenMode() {
+      if (!S || !S.running || isGreen()) return;
+      S.greenUntil = Date.now() + 7000;
+      setLook('green');
+      showBanner('GREEN MODE · LITERALLY IMPOSSIBLE', 2200, true);
+      say('IT TURNED GREEN. do not even try.');
+      beep(880, 0.12, 'triangle', 0.05);
+      if (lastCursor) dodgeAway(lastCursor.x, lastCursor.y);
+      clearTimeout(greenTimer);
+      greenTimer = setTimeout(() => {
+        if (!S || !S.running) return;
+        S.greenUntil = 0;
+        setLook('normal');
+        say('green mode over. back to merely impossible.');
+        if (lastCursor) dodgeAway(lastCursor.x, lastCursor.y);
+      }, 7000);
+    }
+
+    function spawnDecoy() {
       if (!S || !S.running) return;
       const active = arena.querySelectorAll('.decoy:not(.pop)').length;
       if (active >= 3) return;
@@ -394,25 +470,41 @@
       const d = document.createElement('button');
       d.className = 'decoy';
       d.textContent = (pool.length ? pool : DECOY_LABELS)[Math.floor(Math.random() * (pool.length || DECOY_LABELS.length))];
-      const pos = at || { x: 20 + Math.random() * (arena.clientWidth - 140), y: 40 + Math.random() * (arena.clientHeight - 110) };
-      place(d, pos.x, pos.y);
+      const p = randomSpot(d);
+      place(d, p.x, p.y);
       d.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (!S || !S.running) return;
+        if (!S || !S.running || d.classList.contains('windup')) return;
         d.classList.add('pop');
         S.smashed += 1;
-        smashText.textContent = S.smashed;
-        say('decoy smashed. it was not the real one. (' + S.smashed + ' total)');
-        beep(520 + Math.random() * 200, 0.07, 'triangle', 0.05);
+        renderScore();
+        say('decoy smashed! (' + S.smashed + ' total)');
+        beep(540 + Math.random() * 220, 0.08, 'triangle', 0.05);
         setTimeout(() => d.remove(), 200);
       });
       arena.appendChild(d);
-      setTimeout(() => { if (d.isConnected && !d.classList.contains('pop')) d.remove(); }, 5000);
+      setTimeout(() => { if (d.isConnected && !d.classList.contains('pop')) d.remove(); }, 5500);
     }
 
-    // reactive trick — only ever called because the cursor got near
+    function ambush(decoy) {
+      if (!S || !S.running || !decoy.isConnected || decoy.classList.contains('pop') || decoy.classList.contains('windup')) return;
+      decoy.classList.add('windup');
+      setTimeout(() => {
+        if (!S || !S.running || !decoy.isConnected || decoy.classList.contains('pop')) return;
+        const x = parseFloat(decoy.style.left), y = parseFloat(decoy.style.top);
+        decoy.remove();
+        place(theButton, x, y);
+        S.ambushes += 1;
+        renderScore();
+        say('AMBUSH! the red button took the green decoy\'s place.');
+        beep(160, 0.22, 'sawtooth', 0.06);
+        arena.classList.add('shake');
+        setTimeout(() => arena.classList.remove('shake'), 350);
+      }, 170);
+    }
+
     function proximityTrick() {
-      const kind = Math.floor(Math.random() * 6);
+      const kind = Math.floor(Math.random() * 4);
       if (kind === 0) {
         let n = 3;
         showBanner('MULTIVERSE COLLAPSING IN ' + n + '...', 800);
@@ -431,10 +523,9 @@
           }
         }, 800);
       } else if (kind === 1) {
-        fakeAlert.innerHTML = '<strong>⚠ SYSTEM WARNING</strong>multiverse integrity at 3%.<br>press the big red button to resolve immediately.<button id="dismissFake">dismiss (coward)</button>';
+        fakeAlert.innerHTML = '<strong>⚠ SYSTEM WARNING</strong>multiverse integrity at 3%.<br>press the big button to resolve immediately.<button id="dismissFake">dismiss (coward)</button>';
         fakeAlert.classList.remove('hidden');
         say('a suspicious popup appeared. it is lying.');
-        beep(240, 0.15, 'sawtooth', 0.04);
         document.getElementById('dismissFake').addEventListener('click', (e) => {
           e.stopPropagation();
           fakeAlert.classList.add('hidden');
@@ -444,70 +535,25 @@
         alertTimer = setTimeout(() => fakeAlert.classList.add('hidden'), 4200);
       } else if (kind === 2) {
         arena.classList.add('shake');
-        setTimeout(() => arena.classList.remove('shake'), 400);
+        setTimeout(() => arena.classList.remove('shake'), 350);
         say('the containment field shook. no reason. just vibes.');
-        beep(140, 0.2, 'sawtooth', 0.05);
-      } else if (kind === 3) {
-        setButtonLook('disguised');
-        say('the button is pretending to be a harmless decoy. careful.');
-        setTimeout(() => { if (S && S.running) setButtonLook('normal'); }, 3600);
-      } else if (kind === 4) {
-        S.frozen = 3;
-        theButton.textContent = "OK FINE, I'LL HOLD STILL 😈";
-        say('the button froze in place. obviously a trap.');
-        beep(440, 0.1, 'square', 0.04);
-        setTimeout(() => { if (S) S.frozen = 0; }, 3000);
       } else {
-        setButtonLook('bait');
-        say('the button is offering you one million dollars. it is not real.');
-        beep(760, 0.08, 'triangle', 0.04);
-        setTimeout(() => { if (S && S.running) setButtonLook('normal'); }, 3200);
+        startGreenMode();
       }
     }
 
-    function dodgeAway(clientX, clientY) {
-      if (!S || !S.running || S.frozen > 0) return;
-      const ar = arena.getBoundingClientRect();
-      const bw = theButton.offsetWidth || 170, bh = theButton.offsetHeight || 170;
-      let best = null, bestDist = -1;
-      for (let i = 0; i < 10; i++) {
-        const c = spot(14);
-        const cx = ar.left + c.x + bw / 2, cy = ar.top + c.y + bh / 2;
-        const dist = Math.hypot(clientX - cx, clientY - cy);
-        if (dist > bestDist) { bestDist = dist; best = c; }
-      }
-      if (!best) return;
-      place(theButton, best.x, best.y);
-      S.dodges += 1;
-      dodgeText.textContent = S.dodges;
-      setButtonLook('normal');
-      beep(680, 0.04, 'square', 0.025);
-
-      if (S.dodges % 3 === 0) spawnDecoy();
-      if (S.dodges % 6 === 0) proximityTrick();
-      if (S.dodges === 1) say('it ran away. it only moves when you get close.');
-      else if (S.dodges % 5 === 0) say('dodged ' + S.dodges + ' times. it is getting smug.');
-    }
-
-    function renderHUD() {
-      timerEl.textContent = fmt(S.timeLeft);
-      timerEl.className = 'value' + (S.timeLeft <= 30 ? ' warn' : '');
-      const p = currentPhase();
-      phaseText.textContent = (PHASES.indexOf(p) + 1) + ' / 5 · ' + p.name;
-      dodgeText.textContent = S.dodges;
-      smashText.textContent = S.smashed;
-    }
-
-    function endGame(won) {
+    function endGame(result) {
       if (!S || !S.running) return;
       S.running = false;
       clearInterval(mainTimer);
+      clearInterval(decoyTimer);
+      clearTimeout(greenTimer);
       clearTimeout(alertTimer);
       fakeAlert.classList.add('hidden');
       phaseBanner.classList.remove('show');
 
       const survived = 300 - S.timeLeft;
-      saveBest(won ? 300 : survived);
+      if (result !== 'hack') saveBest(survived);
       renderBest();
 
       const title = document.getElementById('endTitle');
@@ -515,68 +561,74 @@
       const sub = document.getElementById('endRankSub');
       const stats = document.getElementById('endStats');
 
-      if (won) {
+      if (result === 'hack') {
+        title.textContent = 'HACKING DETECTED';
+        title.className = 'lose';
+        rank.textContent = 'KNOWN CHEATER';
+        sub.textContent = 'nobody can press the button. you just did. we are logging this.';
+        say('HACKING DETECTED. button hit at ' + fmt(survived) + '. nice try.');
+        beep(220, 0.35, 'sawtooth', 0.07);
+        setTimeout(() => beep(110, 0.45, 'sawtooth', 0.07), 180);
+      } else if (S.smashed === 0) {
+        title.textContent = 'five minutes of nothing';
+        title.className = '';
+        rank.textContent = 'SITTING DUCK';
+        sub.textContent = 'you never even touched a decoy. the button is insulted.';
+        say('5:00 reached. zero decoys. truly heroic.');
+        beep(400, 0.2, 'sine', 0.04);
+      } else {
         title.textContent = 'you did not press it';
         title.className = '';
         if (S.smashed >= 25 && S.flinches <= 3) {
           rank.textContent = 'BUTTON WHISPERER';
           sub.textContent = 'you stared into the void and the void blinked first.';
-        } else if (S.flinches <= 5) {
+        } else if (S.smashed >= 12) {
+          rank.textContent = 'DECOY DEMOLITIONIST';
+          sub.textContent = 'the red button is hiding. respect.';
+        } else {
           rank.textContent = 'UNPRESSABLE';
           sub.textContent = 'annoying, but deeply respected.';
-        } else if (S.flinches <= 15) {
-          rank.textContent = 'STILL UNPRESSED';
-          sub.textContent = 'sweaty. but victorious.';
-        } else {
-          rank.textContent = 'SURVIVED ON PRINCIPLE';
-          sub.textContent = 'you don\'t even like winning. you just hate being told what to do.';
         }
+        say('5:00 reached. you did not press it. the button is furious.');
         beep(660, 0.15, 'triangle', 0.06);
         setTimeout(() => beep(880, 0.25, 'triangle', 0.06), 150);
-        say('5:00 reached. you did not press it. the button is furious.');
-      } else {
-        title.textContent = 'multiverse breached';
-        title.className = 'lose';
-        const r = LOSS_RANKS.find(x => survived <= x.max) || LOSS_RANKS[4];
-        rank.textContent = r.rank;
-        sub.textContent = r.sub;
-        beep(300, 0.4, 'sawtooth', 0.07);
-        setTimeout(() => beep(150, 0.5, 'sawtooth', 0.07), 180);
-        say('YOU PRESSED IT. multiverse integrity: 0%.');
       }
 
       stats.innerHTML =
-        'survived: <strong>' + fmt(survived) + '</strong> &middot; dodges: <strong>' + S.dodges + '</strong><br>' +
-        'decoys smashed: <strong>' + S.smashed + '</strong> &middot; flinches: <strong>' + S.flinches + '</strong><br>' +
-        'personal best: <strong>' + fmt(Math.min(300, getBest())) + '</strong>';
+        'survival time: <strong>' + fmt(survived) + '</strong> &middot; decoys: <strong>' + S.smashed + '</strong><br>' +
+        'dodges: <strong>' + S.dodges + '</strong> &middot; ambushes: <strong>' + S.ambushes + '</strong><br>' +
+        'personal best survival: <strong>' + fmt(Math.min(300, getBest())) + '</strong>';
 
       endOverlay.classList.remove('hidden');
     }
 
     function startGame() {
-      clearInterval(mainTimer);
-      clearTimeout(bannerTimer); clearTimeout(alertTimer);
+      clearInterval(mainTimer); clearInterval(decoyTimer);
+      clearTimeout(greenTimer); clearTimeout(bannerTimer); clearTimeout(alertTimer);
       arena.querySelectorAll('.decoy').forEach(d => d.remove());
       fakeAlert.classList.add('hidden');
       phaseBanner.classList.remove('show');
       startOverlay.classList.add('hidden');
       endOverlay.classList.add('hidden');
-      theButton.classList.remove('hidden');
+      theButton.classList.remove('hidden', 'green');
       logEl.innerHTML = '';
 
-      S = { timeLeft: 300, running: true, dodges: 0, smashed: 0, flinches: 0, frozen: 0, phaseIdx: 0, lastDodge: 0 };
-      renderHUD();
-      renderBest();
-      setButtonLook('normal');
-      place(theButton, spot().x, spot().y);
-      say('shift started. remember: DO NOT PRESS IT.');
+      S = { timeLeft: 300, running: true, dodges: 0, smashed: 0, ambushes: 0, flinches: 0, phaseIdx: 0, greenUntil: 0, lastDodge: 0, lastAmbush: 0 };
+      lastCursor = null;
+      renderScore(); renderBest();
+      setLook('normal');
+      place(theButton, randomSpot().x, randomSpot().y);
+      say('shift started. good luck hitting it. you won\'t.');
       showBanner('PHASE 1 · POLITE', 1600);
       beep(520, 0.1, 'triangle', 0.05);
+
+      decoyTimer = setInterval(spawnDecoy, 1900);
+      setTimeout(spawnDecoy, 900);
 
       mainTimer = setInterval(() => {
         if (!S || !S.running) return;
         S.timeLeft -= 1;
-        if (S.timeLeft <= 0) { S.timeLeft = 0; renderHUD(); endGame(true); return; }
+        if (S.timeLeft <= 0) { S.timeLeft = 0; renderScore(); endGame('win'); return; }
         const p = currentPhase();
         const idx = PHASES.indexOf(p);
         if (idx !== S.phaseIdx) {
@@ -584,36 +636,64 @@
           showBanner('PHASE ' + (idx + 1) + ' · ' + p.name.toUpperCase(), 2100);
           say('phase ' + (idx + 1) + ': the button is now ' + p.name + '.');
           beep(420 + idx * 80, 0.14, 'square', 0.05);
-          setButtonLook('normal');
+          if (!isGreen()) setLook('normal');
         }
-        renderHUD();
+        // green mode every ~22 seconds
+        const elapsed = 300 - S.timeLeft;
+        if (elapsed > 0 && elapsed % 22 === 0 && !isGreen()) startGreenMode();
+        renderScore();
       }, 1000);
     }
 
-    // the button only reacts when the cursor comes near
-    arena.addEventListener('mousemove', (e) => {
-      if (!S || !S.running || S.frozen > 0) return;
-      const r = theButton.getBoundingClientRect();
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-      if (dist < currentPhase().dodge) {
-        const now = Date.now();
-        if (now - S.lastDodge > 150) {
-          S.lastDodge = now;
-          dodgeAway(e.clientX, e.clientY);
+    // proximity + ambush logic (fires on movement AND right before a click lands)
+    function reactToCursor(x, y, isPress) {
+      if (!S || !S.running) return;
+      lastCursor = { x, y };
+      const ar = arena.getBoundingClientRect();
+
+      // ambush nearby green decoys
+      const now = Date.now();
+      if (now - S.lastAmbush > 750) {
+        for (const d of arena.querySelectorAll('.decoy:not(.pop):not(.windup)')) {
+          const dr = d.getBoundingClientRect();
+          const dx = dr.left + dr.width / 2, dy = dr.top + dr.height / 2;
+          if (Math.hypot(x - dx, y - dy) < 58) {
+            S.lastAmbush = now;
+            ambush(d);
+            break;
+          }
         }
       }
-    });
 
+      // impossible button: dodge whenever cursor is near, including on mousedown
+      const br = theButton.getBoundingClientRect();
+      const cx = br.left + br.width / 2, cy = br.top + br.height / 2;
+      const radius = isGreen() ? 900 : currentPhase().dodge + (isPress ? 120 : 0);
+      if (Math.hypot(x - cx, y - cy) < radius) {
+        const t = Date.now();
+        if (isPress || t - S.lastDodge > 110) {
+          S.lastDodge = t;
+          dodgeAway(x, y);
+          if (isGreen() && !isPress && Math.random() < 0.08) proximityTrick();
+        }
+      }
+    }
+
+    arena.addEventListener('pointermove', (e) => reactToCursor(e.clientX, e.clientY, false));
+    arena.addEventListener('mousemove', (e) => reactToCursor(e.clientX, e.clientY, false));
+    arena.addEventListener('pointerdown', (e) => reactToCursor(e.clientX, e.clientY, true), true);
+    arena.addEventListener('mousedown', (e) => reactToCursor(e.clientX, e.clientY, true), true);
+
+    // if a click still lands on the button, that's hacking
     theButton.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (S && S.running) endGame(false);
+      if (S && S.running) endGame('hack');
     });
 
     arena.addEventListener('click', () => {
       if (!S || !S.running) return;
       S.flinches += 1;
-      say('you clicked empty space. the button is laughing at you. (' + S.flinches + ' flinches)');
+      say('you clicked empty space. the button is laughing at you.');
       beep(180, 0.06, 'square', 0.03);
     });
     fakeAlert.addEventListener('click', (e) => e.stopPropagation());

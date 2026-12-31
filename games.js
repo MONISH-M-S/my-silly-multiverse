@@ -3,6 +3,7 @@
 // Then create that file in the games/ folder.
 // Slots without an entry stay locked automatically.
 const GAMES = {
-  // Day 1 is ready — uncomment tomorrow to go live:
-  // 1: { title: "customer support", file: "games/day-01.html" },
+  // Ready to go live — uncomment when the day starts:
+  // 1: { title: "do not press", file: "games/day-01.html" },
+  // 2: { title: "customer support", file: "games/day-02.html" },
 };

@@ -3,21 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Day 1 — Multiverse Customer Support</title>
+  <title>Day 1 — Do Not Press The Button</title>
   <style>
     :root {
       --bg: #030b18;
       --panel: #071a30;
-      --panel2: #0b2342;
       --line: #1a4870;
       --cyan: #3df0ff;
       --blue: #4d8dff;
       --ink: #e8f7ff;
       --muted: #7fa8cc;
       --dim: #3c6791;
-      --good: #5ef2a8;
+      --hot: #ff5ca8;
       --warn: #ffd86a;
-      --bad: #ff6a8a;
       --mono: "Consolas", "Courier New", ui-monospace, monospace;
     }
     * { box-sizing: border-box; }
@@ -32,127 +30,168 @@
         linear-gradient(90deg, rgba(61,240,255,.04) 1px, transparent 1px),
         radial-gradient(ellipse at 50% -10%, rgba(77,141,255,.28) 0%, transparent 55%);
       background-size: 40px 40px, 40px 40px, 100% 100%;
+      background-attachment: fixed;
     }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 24px 18px 48px; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
-    }
-    .back {
-      color: var(--muted); text-decoration: none; font-family: var(--mono);
-      font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
-    }
-    .back:hover { color: var(--cyan); }
-    .badge {
-      font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
-      text-transform: uppercase; color: var(--cyan);
-      border: 1px solid var(--line); padding: 6px 10px; border-radius: 4px;
-      background: rgba(7,26,48,.8);
-    }
-    h1 {
-      margin: 8px 0 6px; font-size: clamp(1.8rem, 5vw, 3rem);
-      line-height: 1; letter-spacing: -.02em;
-    }
-    h1 span { color: var(--cyan); }
-    .sub { margin: 0 0 22px; color: var(--muted); line-height: 1.6; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 24px 18px 48px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+    .back { color:var(--muted); text-decoration:none; font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+    .back:hover { color:var(--cyan); }
+    .badge { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); border:1px solid var(--line); padding:6px 10px; border-radius:4px; background:rgba(7,26,48,.8); }
+    h1 { margin:8px 0 6px; font-size:clamp(2rem, 6vw, 3.4rem); line-height:1; letter-spacing:-.02em; }
+    h1 span { color:var(--cyan); }
+    .sub { margin:0 0 22px; color:var(--muted); line-height:1.6; }
 
-    .hud {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
-    }
-    .stat {
-      background: linear-gradient(160deg, rgba(11,36,66,.9), rgba(5,17,33,.95));
-      border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px;
-    }
-    .stat .label {
-      font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
-    }
-    .stat .value {
-      font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--cyan);
-    }
-    .stat .value.warn { color: var(--warn); }
-    .stat .value.bad { color: var(--bad); }
-    .stat .value.good { color: var(--good); }
-    .bar-wrap { margin-top: 8px; height: 6px; background: #0a1c33; border: 1px solid #163a5c; border-radius: 2px; overflow: hidden; }
-    .bar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); transition: width .25s ease, background .25s ease; }
+    .hud { display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; margin-bottom:16px; }
+    .stat { background:linear-gradient(160deg, rgba(11,36,66,.9), rgba(5,17,33,.95)); border:1px solid var(--line); border-radius:4px; padding:11px 12px; }
+    .stat .label { font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+    .stat .value { font-family:var(--mono); font-size:1.35rem; font-weight:700; color:var(--cyan); white-space:nowrap; }
+    .stat .value.warn { color:var(--warn); }
+    .stat .value.bad { color:var(--hot); }
+    .stat .value.small { font-size:.95rem; padding-top:4px; }
 
-    .panel {
-      background: linear-gradient(160deg, rgba(11,36,66,.88), rgba(5,17,33,.94));
-      border: 1px solid var(--line); border-radius: 4px; padding: 22px;
-      box-shadow: 0 0 30px rgba(61,240,255,.06);
+    .arena {
       position: relative;
+      height: 430px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background:
+        radial-gradient(circle at center, rgba(77,141,255,.12), transparent 60%),
+        linear-gradient(rgba(61,240,255,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61,240,255,.05) 1px, transparent 1px),
+        rgba(5, 17, 33, .95);
+      background-size: 100% 100%, 30px 30px, 30px 30px, 100% 100%;
+      box-shadow: 0 0 30px rgba(61,240,255,.07);
+      user-select: none;
     }
-    .panel::before, .panel::after {
-      content:""; position:absolute; width:10px; height:10px; border-color:var(--cyan); border-style:solid; pointer-events:none;
+    .arena::before {
+      content: "CONTAINMENT FIELD // DO NOT BREACH";
+      position: absolute; top: 12px; left: 14px;
+      font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--dim);
+      pointer-events: none;
     }
-    .panel::before { top:-1px; left:-1px; border-width:1px 0 0 1px; }
-    .panel::after { bottom:-1px; right:-1px; border-width:0 1px 1px 0; }
-
-    .ticket-meta {
-      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
-      font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
-    }
-    .ticket-meta .from { color: var(--cyan); }
-    .emergency-tag {
-      color: var(--bad); display:none;
-    }
-    .emergency-tag.show { display:inline; animation: blink .8s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: .2; } }
-
-    .ticket-text {
-      font-size: 1.2rem; line-height: 1.55; margin: 0 0 8px; min-height: 3.2em;
-    }
-    .ticket-note { color: var(--muted); font-size: .9rem; margin: 0 0 20px; min-height: 1.2em; }
-
-    .choices { display: grid; gap: 10px; }
-    .choice {
-      text-align: left; padding: 14px 16px; border-radius: 4px;
-      border: 1px solid var(--line); background: rgba(10, 31, 58, .8);
-      color: var(--ink); font-size: .98rem; line-height: 1.4; cursor: pointer;
-      transition: transform .08s ease, border-color .12s ease, background .12s ease;
-      font-family: inherit;
-    }
-    .choice:hover { transform: translateY(-1px); border-color: var(--cyan); background: rgba(20, 55, 95, .9); }
-    .choice:active { transform: translateY(0); }
-    .choice .key {
-      font-family: var(--mono); color: var(--cyan); margin-right: 8px; font-size: .85em;
+    .arena.shake { animation: shake .35s ease; }
+    @keyframes shake {
+      0%,100% { transform: translate(0,0); }
+      20% { transform: translate(-6px, 3px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 3px); }
     }
 
-    .feedback {
-      margin-top: 16px; min-height: 1.4em; font-family: var(--mono);
-      font-size: .85rem; color: var(--muted); letter-spacing: .02em;
+    #theButton {
+      position: absolute;
+      padding: 16px 26px;
+      border-radius: 8px;
+      border: 2px solid var(--cyan);
+      background: linear-gradient(145deg, #143a68, #0b2444);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(61,240,255,.35), inset 0 0 20px rgba(61,240,255,.12);
+      transition: left .08s linear, top .08s linear, transform .1s ease;
+      z-index: 3;
+      white-space: nowrap;
+      max-width: 90%;
     }
-    .feedback.good { color: var(--good); }
-    .feedback.warn { color: var(--warn); }
-    .feedback.bad { color: var(--bad); }
+    #theButton:hover { box-shadow: 0 0 42px rgba(61,240,255,.6), inset 0 0 24px rgba(61,240,255,.2); }
+    #theButton.disguised {
+      border-color: var(--dim);
+      background: #0a1c33;
+      color: var(--muted);
+      box-shadow: none;
+      font-size: .8rem;
+      padding: 10px 14px;
+    }
+    #theButton.bait {
+      border-color: var(--hot);
+      background: linear-gradient(145deg, #4a1538, #260d24);
+      box-shadow: 0 0 34px rgba(255,92,168,.4);
+    }
+
+    .decoy {
+      position: absolute;
+      padding: 8px 13px;
+      border-radius: 5px;
+      border: 1px dashed #4d8dff;
+      background: rgba(13, 40, 72, .85);
+      color: #9fd0ff;
+      font-family: var(--mono);
+      font-size: .75rem;
+      letter-spacing: .05em;
+      cursor: pointer;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    .decoy:hover { border-color: var(--cyan); color: var(--cyan); }
+    .decoy.pop { animation: pop .18s ease forwards; pointer-events: none; }
+    @keyframes pop { to { transform: scale(1.6); opacity: 0; } }
+
+    .phase-banner {
+      position: absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+      font-family: var(--mono); font-size: 1.3rem; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--cyan); text-shadow: 0 0 24px rgba(61,240,255,.7);
+      background: rgba(3,11,24,.9); border:1px solid var(--cyan); padding:14px 24px; border-radius:4px;
+      z-index: 6; opacity: 0; pointer-events: none; transition: opacity .25s ease; text-align:center;
+    }
+    .phase-banner.show { opacity: 1; }
+
+    .fake-alert {
+      position: absolute; left:50%; top:56%; transform:translate(-50%,-50%);
+      width: min(340px, 88%); padding: 16px 18px;
+      background: rgba(30, 8, 26, .96); border:1px solid var(--hot); border-radius:4px;
+      box-shadow: 0 0 30px rgba(255,92,168,.3); z-index: 5;
+      font-family: var(--mono); font-size: .82rem; line-height:1.5;
+    }
+    .fake-alert strong { color: var(--hot); letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:8px; }
+    .fake-alert button {
+      margin-top: 10px; padding: 6px 12px; background: transparent;
+      border:1px solid var(--muted); color:var(--muted); font-family:var(--mono);
+      font-size:.75rem; cursor:pointer; border-radius:3px;
+    }
+    .fake-alert button:hover { color:var(--ink); border-color:var(--ink); }
 
     .overlay {
-      margin-top: 16px; padding: 28px 22px; border: 1px solid var(--cyan);
-      border-radius: 4px; background: rgba(7, 26, 48, .96); text-align: center;
-      box-shadow: 0 0 30px rgba(61,240,255,.15);
+      position: absolute; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 26px;
+      background: rgba(3, 11, 24, .92);
     }
-    .overlay h2 {
-      margin: 0 0 10px; font-family: var(--mono); font-size: 1.1rem;
-      letter-spacing: .16em; text-transform: uppercase; color: var(--cyan);
-    }
-    .overlay p { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
-    .overlay .rank { font-size: 1.6rem; color: var(--ink); margin: 10px 0 6px; font-weight: 800; }
-    .overlay .rank-sub { color: var(--cyan); font-family: var(--mono); margin-bottom: 18px; }
+    .overlay h2 { margin:0 0 12px; font-family:var(--mono); font-size:1.3rem; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); }
+    .overlay h2.lose { color: var(--hot); }
+    .overlay p { margin:0 0 18px; color:var(--muted); line-height:1.7; max-width: 520px; }
+    .overlay .rank { font-size:1.5rem; font-weight:800; color:var(--ink); margin:8px 0 4px; }
+    .overlay .rank-sub { font-family:var(--mono); font-size:.85rem; color:var(--cyan); margin-bottom:16px; }
+    .overlay .stats-line { font-family:var(--mono); font-size:.82rem; color:var(--muted); margin-bottom:20px; line-height:1.9; }
     .btn {
-      display: inline-block; padding: 12px 22px; border-radius: 4px;
-      border: 1px solid var(--cyan); background: rgba(61,240,255,.1);
-      color: var(--cyan); font-family: var(--mono); font-size: .9rem;
-      letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+      padding: 12px 24px; border-radius:4px; border:1px solid var(--cyan);
+      background: rgba(61,240,255,.1); color:var(--cyan);
+      font-family:var(--mono); font-size:.9rem; letter-spacing:.12em; text-transform:uppercase;
+      cursor:pointer;
     }
-    .btn:hover { background: rgba(61,240,255,.2); box-shadow: 0 0 20px rgba(61,240,255,.2); }
-    .hidden { display: none !important; }
+    .btn:hover { background: rgba(61,240,255,.22); box-shadow:0 0 22px rgba(61,240,255,.25); }
 
-    .small { margin-top: 18px; color: #557a9d; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-align:center; }
+    .log-wrap { margin-top:14px; }
+    .log-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .log-head span { font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
+    .sound-btn { background:none; border:1px solid var(--line); border-radius:3px; color:var(--muted); font-family:var(--mono); font-size:10px; letter-spacing:.1em; padding:5px 9px; cursor:pointer; text-transform:uppercase; }
+    .sound-btn:hover { color:var(--cyan); border-color:var(--cyan); }
+    .log {
+      height: 118px; overflow:hidden; padding:10px 14px;
+      border:1px solid var(--line); border-radius:4px; background:rgba(5,17,33,.85);
+      font-family:var(--mono); font-size:.78rem; line-height:1.65; color:var(--muted);
+    }
+    .log div:last-child { color:var(--cyan); }
+    .small { margin-top:16px; color:#557a9d; font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-align:center; }
+    .hidden { display:none !important; }
 
-    @media (max-width: 700px) {
-      .hud { grid-template-columns: repeat(2, 1fr); }
-      .ticket-text { font-size: 1.05rem; }
+    @media (max-width: 780px) {
+      .hud { grid-template-columns: repeat(3, 1fr); }
+      .arena { height: 460px; }
     }
   </style>
 </head>
@@ -163,486 +202,427 @@
       <div class="badge">day 01 / 30</div>
     </div>
 
-    <h1>multiverse <span>customer support</span></h1>
-    <p class="sub">you are on shift. the multiverse has problems. it always has problems. survive 5 minutes.</p>
+    <h1>do not <span>press the button</span></h1>
+    <p class="sub">survive 5 minutes without pressing it. it will cheat. it will beg. it will lie. smash the decoys if you want to feel useful.</p>
 
     <div class="hud">
-      <div class="stat">
-        <div class="label">shift timer</div>
-        <div class="value" id="timer">5:00</div>
-      </div>
-      <div class="stat">
-        <div class="label">stability</div>
-        <div class="value good" id="stabilityText">100%</div>
-        <div class="bar-wrap"><div class="bar" id="stabilityBar" style="width:100%"></div></div>
-      </div>
-      <div class="stat">
-        <div class="label">rating</div>
-        <div class="value" id="ratingText">3.0 &#9733;</div>
-        <div class="bar-wrap"><div class="bar" id="ratingBar" style="width:60%"></div></div>
-      </div>
-      <div class="stat">
-        <div class="label">tickets resolved</div>
-        <div class="value" id="resolvedText">0</div>
-      </div>
+      <div class="stat"><div class="label">time left</div><div class="value" id="timer">5:00</div></div>
+      <div class="stat"><div class="label">phase</div><div class="value small" id="phaseText">1 / 5 · polite</div></div>
+      <div class="stat"><div class="label">dodges</div><div class="value" id="dodgeText">0</div></div>
+      <div class="stat"><div class="label">decoys smashed</div><div class="value" id="smashText">0</div></div>
+      <div class="stat"><div class="label">best survival</div><div class="value small" id="bestText">—</div></div>
     </div>
 
-    <div class="panel" id="gamePanel">
-      <div id="ticketArea">
-        <div class="ticket-meta">
-          <span>incoming ticket from: <span class="from" id="fromText">—</span></span>
-          <span class="emergency-tag" id="emergencyTag">&#9888; emergency <span id="emergencyTimer"></span></span>
-        </div>
-        <p class="ticket-text" id="ticketText">...</p>
-        <p class="ticket-note" id="ticketNote"></p>
-        <div class="choices" id="choices"></div>
-        <div class="feedback" id="feedback"></div>
-      </div>
+    <div class="arena" id="arena">
+      <button id="theButton" class="hidden">DO NOT PRESS</button>
+      <div class="phase-banner" id="phaseBanner"></div>
+      <div class="fake-alert hidden" id="fakeAlert"></div>
 
       <div class="overlay" id="startOverlay">
-        <h2>incoming shift briefing</h2>
-        <p>you have been assigned to <strong>Multiverse Customer Support, Desk 7</strong>.<br>
-        creatures from across reality will send you tickets. pick a response.<br>
-        keep <strong>stability</strong> above zero and your <strong>rating</strong> respectable.<br>
-        your shift lasts <strong>5 minutes</strong>. good luck. you will need it.</p>
-        <button class="btn" id="startBtn">start shift</button>
+        <h2>the rules (there is only one)</h2>
+        <p><strong>do not press the button.</strong> not once, for 5 full minutes.<br>
+        it will dodge your cursor, change what it says, fake emergencies, and pretend to be harmless.<br>
+        the small dashed boxes are decoys — smash those as much as you like.<br>
+        clicking empty space counts as flinching. the button is keeping score.</p>
+        <button class="btn" id="startBtn">i can resist</button>
       </div>
 
       <div class="overlay hidden" id="endOverlay">
-        <h2>shift complete</h2>
+        <h2 id="endTitle">multiverse breached</h2>
         <div class="rank" id="endRank"></div>
         <div class="rank-sub" id="endRankSub"></div>
-        <p id="endSummary"></p>
-        <button class="btn" id="restartBtn">work another shift</button>
+        <div class="stats-line" id="endStats"></div>
+        <button class="btn" id="restartBtn">try again (don't press it)</button>
       </div>
     </div>
 
-    <div class="small">tip: there are no right answers. there are only funny ones.</div>
+    <div class="log-wrap">
+      <div class="log-head">
+        <span>button's internal monologue</span>
+        <button class="sound-btn" id="soundBtn">sound: on</button>
+      </div>
+      <div class="log" id="log"><div>system standby. the button is waiting patiently.</div></div>
+    </div>
+
+    <div class="small">yes, it can see your cursor. no, it will not stop.</div>
   </div>
 
   <script>
-    const TICKETS = [
-      { from: "Universe 42-B", text: "My gravity stopped working. I am currently on the ceiling and my soup is also on the ceiling. Please advise.", options: [
-        { label: "Have you tried turning gravity off and on again?", stability: 5, rating: 1, reply: "They tried it. It worked. The soup did not survive." },
-        { label: "This is a feature, not a bug. Enjoy your new ceiling lifestyle.", stability: -5, rating: -1, reply: "Customer embraced ceiling life. Soup is now a wall decoration." },
-        { label: "We'll ship you a complimentary ladder. ETA: 3-5 business universes.", stability: 2, rating: 2, reply: "Customer appreciated the professionalism. Still on ceiling." }
-      ]},
-      { from: "Timeline 7 (the weird one)", text: "I accidentally married a toaster. Is this legally binding across dimensions?", options: [
-        { label: "Congratulations! We wish you and the toaster a warm future.", stability: 0, rating: 1, reply: "Customer cried tears of joy. The toaster made toast." },
-        { label: "I need to transfer you to Multiverse Marriage Counseling.", stability: 2, rating: 2, reply: "Counseling scheduled. The toaster is optimistic." },
-        { label: "Unplug the toaster. Marriage dissolved.", stability: -3, rating: -2, reply: "Cold. Effective. The toaster felt nothing. Literally." }
-      ]},
-      { from: "Nebula Dept.", text: "Someone replaced our sun with a slightly smaller, angrier sun.", options: [
-        { label: "Can you describe 'angrier' in lumens?", stability: -2, rating: -1, reply: "The sun heard you. It got angrier." },
-        { label: "Deploying our Sun Replacement Team now. Please wear sunglasses.", stability: 6, rating: 2, reply: "New sun installed. Mood: neutral. Everyone is fine." },
-        { label: "Have you tried complimenting the sun?", stability: 1, rating: 1, reply: "The sun blushed. Temperatures rose 400 degrees. Mixed results." }
-      ]},
-      { from: "Earth-C (budget version)", text: "All our birds are just screaming the word 'BIRD'. Is that normal?", options: [
-        { label: "That's the budget bird package. Upgrade for $4.99/month for real chirps.", stability: 2, rating: 1, reply: "Customer refused to pay. Birds continue screaming." },
-        { label: "Yes. Birds have always done this. You are remembering wrong.", stability: -3, rating: -1, reply: "Customer is now questioning reality. So are we." },
-        { label: "We'll push a firmware update to the birds tonight.", stability: 5, rating: 2, reply: "Bird update complete. They now whisper 'bird'. Somehow worse." }
-      ]},
-      { from: "Dimension 404", text: "I can't find my dimension. I swear it was here a minute ago.", emergency: true, options: [
-        { label: "Have you checked behind the other dimensions?", stability: 3, rating: 1, reply: "Found it. It was behind Dimension 405. Embarrassing." },
-        { label: "What's your dimension's last known location?", stability: 5, rating: 2, reply: "Located. Turns out it was just loading slowly." },
-        { label: "Sounds like a you problem. Ticket closed.", stability: -8, rating: -2, reply: "An entire dimension is now missing. HR would like a word." }
-      ]},
-      { from: "Sector Meow", text: "Our planet's president is a cat. He has banned Mondays. Productivity is up but so is chaos.", options: [
-        { label: "Sounds like effective leadership. No action needed.", stability: -2, rating: 1, reply: "The cat president has been re-elected unanimously." },
-        { label: "We cannot interfere with democratically elected cats.", stability: 3, rating: 2, reply: "Customer respected the policy. The cat napped proudly." },
-        { label: "Deploying a laser pointer to distract the president.", stability: 1, rating: -1, reply: "The president chased it into another dimension. Power vacuum." }
-      ]},
-      { from: "The Void (break room)", text: "The office fridge is making a sound that suggests it contains a small universe.", options: [
-        { label: "Do NOT open the fridge. I repeat, do not open the fridge.", stability: 5, rating: 2, reply: "Fridge remained closed. Universe inside is probably fine." },
-        { label: "Open it. What's the worst that could happen?", stability: -10, rating: -2, reply: "A tiny civilization just saw your face and declared you god." },
-        { label: "Label it 'Dave's lunch' so nobody touches it.", stability: 4, rating: 1, reply: "Nobody messes with Dave's lunch. Crisis averted." }
-      ]},
-      { from: "Universe 2", text: "Everything here is exactly the same as Universe 1 but slightly to the left. We want compensation.", options: [
-        { label: "Have you tried moving slightly to the right?", stability: 4, rating: 2, reply: "They moved right. Now they're Universe 1. Lawsuit incoming." },
-        { label: "That's within acceptable multiverse tolerance.", stability: -1, rating: -1, reply: "Customer is furious but also slightly to the left." },
-        { label: "We'll rebrand you as 'Universe 1: Director's Cut'.", stability: 2, rating: 2, reply: "Customer loved the rebrand. Merch incoming." }
-      ]},
-      { from: "The Past (somehow)", text: "Hi, I'm calling from 1997. Your website says '30 days of games' but the internet barely works here. How?", options: [
-        { label: "Please stop calling from the past. You're messing up the timeline.", stability: 3, rating: 1, reply: "They hung up. Dial-up noises faded into the void." },
-        { label: "Just wait. It gets weirder.", stability: 0, rating: 1, reply: "They said 'cool' and went back to playing Snake." },
-        { label: "Install more RAM. Like, a lot more RAM.", stability: -2, rating: 0, reply: "They installed 64MB. They think they're unstoppable." }
-      ]},
-      { from: "Moon HQ", text: "A guy on the moon is waving at us aggressively. What does he want?", options: [
-        { label: "Wave back. It's just common courtesy.", stability: 3, rating: 2, reply: "You waved. He gave a thumbs up. Diplomacy achieved." },
-        { label: "Ignore him. Moon guys are always like this.", stability: -2, rating: -1, reply: "He is now waving with both arms. He's escalating." },
-        { label: "Ask him if he has our stapler.", stability: 1, rating: 1, reply: "He does have the stapler. He refuses to return it." }
-      ]},
-      { from: "Realm of Dragons", text: "Our dragon has hiccups. Each hiccup is a small fire. Our village is now a fondue.", emergency: true, options: [
-        { label: "Give the dragon a glass of water. A very large glass.", stability: 6, rating: 2, reply: "Hiccups cured. Village is soggy but no longer fondue." },
-        { label: "Have you tried scaring the dragon?", stability: -6, rating: -1, reply: "You scared a dragon. The fire got worse. Obviously." },
-        { label: "Rebrand the village as a fondue destination. Lean in.", stability: 0, rating: 1, reply: "Tourism is booming. The dragon is confused but employed." }
-      ]},
-      { from: "Suburban Dimension", text: "My neighbor keeps mowing his lawn but the grass grows back instantly. He's been at it for 6 years.", options: [
-        { label: "That's a time loop. We'll patch it next Tuesday.", stability: 4, rating: 2, reply: "Patch scheduled. He'll mow one last time. Maybe." },
-        { label: "Have him try mowing faster.", stability: -3, rating: -1, reply: "He mowed faster. The grass also grew faster. It's a race now." },
-        { label: "Replace the grass with concrete. Problem solved.", stability: 1, rating: 0, reply: "The concrete is now growing. Nobody knows why." }
-      ]},
-      { from: "Universe 0", text: "Hello, I am the original universe. Everyone keeps copying my homework and changing one thing.", options: [
-        { label: "Have you considered copyrighting reality?", stability: 2, rating: 2, reply: "Filing paperwork now. Expected processing time: eternity." },
-        { label: "Imitation is the sincerest form of flattery.", stability: -1, rating: 0, reply: "Universe 0 is not flattered. Universe 0 is tired." },
-        { label: "We'll add a watermark to your atoms.", stability: 5, rating: 1, reply: "Atoms watermarked. Other universes are annoyed." }
-      ]},
-      { from: "Kitchen Realm", text: "My spoon bent itself to look away from my cooking. Even the utensils are judging me.", options: [
-        { label: "Your cooking can't be that bad. Send a photo.", stability: -2, rating: 0, reply: "Photo received. The spoon was right." },
-        { label: "We'll send a non-judgmental spoon replacement.", stability: 3, rating: 2, reply: "Replacement spoon arrived. It has no opinions. Perfect." },
-        { label: "Maybe take a cooking class? The spoon believes in you.", stability: 1, rating: 1, reply: "Customer enrolled. The spoon slowly straightened out." }
-      ]},
-      { from: "IT Dept., Hell", text: "We tried to fix the portal by restarting it. Now there are two portals and they're arguing.", emergency: true, options: [
-        { label: "Do NOT restart either portal again.", stability: 6, rating: 2, reply: "Both portals calmed down. They agreed to disagree." },
-        { label: "Restart both portals at the same time. Double or nothing.", stability: -12, rating: -2, reply: "There are now four portals. They're forming a committee." },
-        { label: "Put the portals in separate rooms.", stability: 4, rating: 1, reply: "Portals separated. They miss each other now." }
-      ]},
-      { from: "Ocean Dimension", text: "The fish have unionized. They demand better water.", options: [
-        { label: "What are their demands specifically?", stability: 3, rating: 2, reply: "Cleaner water, fewer hooks, dental plan. Reasonable honestly." },
-        { label: "Tell them they're fish. They live in water. It's literally their thing.", stability: -5, rating: -2, reply: "The fish are now on strike. The ocean is eerily quiet." },
-        { label: "Grant them sparkling water as a compromise.", stability: 2, rating: 1, reply: "Fish accepted. They feel fancy now." }
-      ]},
-      { from: "Cloud Storage Realm", text: "I stored my memories in the cloud but now it's raining and I'm remembering someone else's birthday.", options: [
-        { label: "Please download your memories before rainy season.", stability: 4, rating: 2, reply: "Memories recovered. You do not know a Karen. Crisis solved." },
-        { label: "Happy birthday to whoever that is, I guess.", stability: -1, rating: 0, reply: "You attended a stranger's birthday in your mind. Cake was mid." },
-        { label: "Try turning your brain off and on again.", stability: 1, rating: -1, reply: "They sneezed really hard. Memories still mixed. But refreshed." }
-      ]},
-      { from: "Time Zone 9¾", text: "It's Monday here. It's been Monday here for 3 weeks. Please send help or coffee.", options: [
-        { label: "Deploying emergency coffee to Time Zone 9¾.", stability: 5, rating: 2, reply: "Coffee delivered. It's still Monday but spirits are up." },
-        { label: "Technically it's Monday somewhere every day. You're welcome.", stability: -4, rating: -2, reply: "Customer has muted us. Fair." },
-        { label: "We'll file a bug report with the Calendar Department.", stability: 2, rating: 1, reply: "Calendar Dept says Monday is 'working as intended'. Oof." }
-      ]},
-      { from: "Pixel Universe", text: "One of my pixels is missing. Now I look like I have a weird gap. It's my face pixel.", options: [
-        { label: "We'll send a replacement pixel. What's your hex color?", stability: 5, rating: 2, reply: "Pixel replaced. Face restored. You look 1 pixel better." },
-        { label: "Have you tried looking for it in the couch cushions?", stability: 0, rating: 0, reply: "They found a crumb and two coins. No pixel." },
-        { label: "That's not a bug, that's minimalist design.", stability: -2, rating: -1, reply: "Customer is crying. The tears fall through the gap." }
-      ]},
-      { from: "Grandma's Dimension", text: "My grandson made this 'multiverse' thing and now I have 47 tabs open. How do I close the multiverse?", options: [
-        { label: "Ma'am, please do not close the multiverse.", stability: 6, rating: 2, reply: "She agreed to keep it open. Multiverse saved by grandma." },
-        { label: "Press Alt+F4 on the universe.", stability: -8, rating: -2, reply: "She almost ended reality. Please don't give grandma shortcuts." },
-        { label: "I can walk you through it. Are you near the universe?", stability: 3, rating: 2, reply: "You helped her close 46 tabs. The multiverse tab stays open." }
-      ]},
-      { from: "Haunted Spreadsheet Dept.", text: "Cell B7 keeps changing its value by itself. We think the spreadsheet is haunted.", options: [
-        { label: "Have you tried deleting column B?", stability: -5, rating: -1, reply: "You deleted B. The ghost moved to C7. Now it's angry." },
-        { label: "B7 just wants to be heard. What does it say?", stability: 1, rating: 1, reply: "B7 says 'help'. Unsettling, but at least it's communicating." },
-        { label: "We'll perform an exorcism (clear formatting).", stability: 5, rating: 2, reply: "Formatting cleared. Ghost gone. B7 is at peace." }
-      ]},
-      { from: "Universe 67", text: "Everyone here keeps saying 'six seven' and giggling. We don't know why. It's been 4 hours.", options: [
-        { label: "This is a known meme infection. Do not engage.", stability: 4, rating: 2, reply: "Containment successful. But someone whispered it again." },
-        { label: "Six seven.", stability: -3, rating: 1, reply: "You've made it worse. They're giggling harder now." },
-        { label: "We'll deploy anti-meme patches overnight.", stability: 3, rating: 1, reply: "Patch deployed. They're now saying '41'. Different problem." }
-      ]},
-      { from: "Weather Dimension", text: "It's raining sideways. Not wind. The rain just chose a direction.", options: [
-        { label: "Respect the rain's choices.", stability: 0, rating: 1, reply: "The rain appreciated your support. Still sideways." },
-        { label: "We'll rotate your dimension 90 degrees to match.", stability: 3, rating: 1, reply: "Dimension rotated. Rain is now 'down'. Everyone is dizzy." },
-        { label: "Installing vertical rain update now.", stability: 5, rating: 2, reply: "Rain patched. It now falls down like a normal disappointment." }
-      ]},
-      { from: "Pet Universe", text: "My dog learned to open portals. He is a very good boy but also a multiverse hazard.", emergency: true, options: [
-        { label: "Who's a multiversal hazard? He is! Yes he is!", stability: -4, rating: 0, reply: "You encouraged him. He opened three more portals proudly." },
-        { label: "Please confiscate the dog's portal privileges.", stability: 5, rating: 2, reply: "Portal collar installed. He is still a good boy." },
-        { label: "Can we hire him? We need a portal guy.", stability: 1, rating: 1, reply: "Dog hired. He's been promoted twice. No one knows how." }
-      ]},
-      { from: "Mystery Dimension", text: "There's a mysterious box here. It says 'DO NOT OPEN'. Should we open it?", options: [
-        { label: "No. Absolutely not. We've seen this movie.", stability: 6, rating: 2, reply: "Box remained closed. Whatever was inside is disappointed." },
-        { label: "Open it a little bit. Just a peek.", stability: -7, rating: -1, reply: "It was full of bees. Multiversal bees." },
-        { label: "Ship the box to another dimension. Not our problem.", stability: -2, rating: -1, reply: "Box shipped. It's now Universe 12's problem. They're emailing." }
-      ]},
-      { from: "Library of Infinity", text: "Someone returned a book 7 million years late. The fine is... a lot.", options: [
-        { label: "Waive the fine. At this point it's basically history.", stability: 2, rating: 2, reply: "Fine waived. The book was 'How to Return Books On Time'." },
-        { label: "Calculate the fine. I want to see the number.", stability: -1, rating: 0, reply: "The calculator caught fire. The number was too big." },
-        { label: "Offer them a payment plan of 1 cent per century.", stability: 4, rating: 1, reply: "They accepted. Only 700 billion payments to go." }
-      ]},
-      { from: "Clone Dept.", text: "I accidentally cloned myself and my clone is better at my job. Should I be worried?", options: [
-        { label: "Legally, the better one gets to stay.", stability: -4, rating: -1, reply: "Original has been replaced. Clone sends regards." },
-        { label: "Collaborate! Two of you means double productivity.", stability: 4, rating: 2, reply: "They teamed up. Productivity up 200%. Ego down 50%." },
-        { label: "Ask the clone if THEY'RE worried about YOU.", stability: 1, rating: 1, reply: "Clone is not worried. Clone is thriving. Ouch." }
-      ]},
-      { from: "Elevator Universe", text: "Our elevator only goes sideways. People are arriving at meetings very confused and slightly dizzy.", options: [
-        { label: "Install seatbelts. Sideways is the new up.", stability: 1, rating: 0, reply: "Seatbelts installed. Meetings are now thrill rides." },
-        { label: "We'll recalibrate your gravity. Stand by.", stability: 5, rating: 2, reply: "Elevator now goes up/down. Everyone misses the adventure." },
-        { label: "Rename floors to 'rooms' and call it a feature.", stability: 2, rating: 1, reply: "Rebranded as 'horizontal commuting'. Investors interested." }
-      ]},
-      { from: "Snack Dimension", text: "All our chips bags are 90% air and 10% chips. This feels like a scam across realities.", options: [
-        { label: "The air is for chip protection. Premium air.", stability: -1, rating: -1, reply: "Customer was not convinced by 'premium air'." },
-        { label: "We'll escalate to the Big Snack Council.", stability: 3, rating: 2, reply: "Council agrees. More chips coming in 2-3 business eons." },
-        { label: "Have you tried eating the air? It's gluten free.", stability: -2, rating: 0, reply: "Customer ate the air. Customer is still hungry." }
-      ]},
-      { from: "Music Universe", text: "Our national anthem is just a guy screaming for 3 minutes. It's very intense.", options: [
-        { label: "That's valid cultural expression. We support it.", stability: 2, rating: 2, reply: "Nation feels heard. The screaming continues proudly." },
-        { label: "Can he scream in a different key?", stability: 0, rating: 0, reply: "He tried. It's worse now. Much worse." },
-        { label: "Add a sick beat behind it.", stability: 3, rating: 1, reply: "It's a banger now. Top of the multiverse charts." }
-      ]},
-      { from: "Tiny Universe", text: "We are very small and your reply text is TOO LOUD. PLEASE STOP SHOUTING.", options: [
-        { label: "sorry. is this better.", stability: 5, rating: 2, reply: "thank you. we can hear our tiny thoughts again." },
-        { label: "HAVE YOU TRIED BEING BIGGER", stability: -6, rating: -2, reply: "You caused a tiny earthquake. Tiny buildings fell over." },
-        { label: "We'll send a volume adapter for cross-size communication.", stability: 4, rating: 2, reply: "Adapter installed. Peaceful tiny vibes restored." }
-      ]},
-      { from: "The Future", text: "I'm from 2 hours in the future. Don't eat the sandwich.", emergency: true, options: [
-        { label: "What sandwich? I didn't— oh no.", stability: -2, rating: 0, reply: "You ate the sandwich. You know what you did." },
-        { label: "Thank you, future citizen. Sandwich avoided.", stability: 6, rating: 2, reply: "Timeline saved. The sandwich was very suspicious anyway." },
-        { label: "The sandwich is my destiny.", stability: -5, rating: 1, reply: "Bold. Stupid. But bold. The sandwich won." }
-      ]},
-      { from: "Error Dimension", text: "HELP. EVERYTHING I TYPE IS IN CAPS AND I CAN'T STOP. THIS IS NOT A CHOICE.", options: [
-        { label: "HAVE YOU TRIED TURNING CAPS LOCK OFF", stability: 2, rating: 1, reply: "THEY TRIED. IT WORKED. oh wait caps is back on." },
-        { label: "we hear you. no need to shout.", stability: -2, rating: -1, reply: "I AM NOT SHOUTING THIS IS MY LIFE NOW" },
-        { label: "Issuing you a lowercase license. Please install immediately.", stability: 5, rating: 2, reply: "license installed. they are whispering now. balance restored." }
-      ]},
-      { from: "Detective Universe", text: "Someone stole my left sock. I've narrowed it down to 8 billion suspects.", options: [
-        { label: "Check behind the dryer. It's always behind the dryer.", stability: 5, rating: 2, reply: "Sock found. Case closed. The dryer remains a suspect." },
-        { label: "Have you considered that the sock left voluntarily?", stability: 0, rating: 0, reply: "Detective is now questioning everything. Sock freedom movement born." },
-        { label: "Open a multiverse-wide sock investigation.", stability: -3, rating: 1, reply: "Investigation launched. 14 dimensions are now in lockdown." }
-      ]},
-      { from: "Normal Universe", text: "Hi, everything is fine here. No problems at all. Just checking in.", options: [
-        { label: "That's suspicious. What's really going on?", stability: -2, rating: 0, reply: "They panicked and admitted the ducks have taken over." },
-        { label: "Great! Have a wonderful, problem-free day.", stability: 4, rating: 2, reply: "They thanked you. Something is definitely wrong. But not your problem." },
-        { label: "Please hold while we create a problem for you.", stability: -5, rating: -2, reply: "Why would you do that. Why." }
-      ]},
-      { from: "Wizard Dimension", text: "I cast a spell to make my code bug-free but now my code is gone. Technically no bugs though.", options: [
-        { label: "Technically correct. Ticket resolved.", stability: -3, rating: -1, reply: "Wizard is furious but cannot argue with the logic." },
-        { label: "We'll restore from backup. What was the last spell you saved?", stability: 5, rating: 2, reply: "Backup restored. Bugs returned. Balance of suffering maintained." },
-        { label: "Try casting 'git revert' in Latin.", stability: 2, rating: 1, reply: "It worked somehow. Never question wizard git." }
-      ]},
-      { from: "Confused Dimension", text: "I ordered a pizza 3 universes ago and it arrived but it's my childhood memory of a pizza. Not edible. Very emotional.", options: [
-        { label: "We're sorry for the mix-up. Refunding your emotional damage.", stability: 3, rating: 2, reply: "Customer cried, smiled, and gave 5 stars." },
-        { label: "Have you tried eating the memory?", stability: -2, rating: -1, reply: "They tried. You can't eat memories. They knew that. Still tried." },
-        { label: "Re-routing a real pizza to your dimension now.", stability: 5, rating: 2, reply: "Real pizza delivered. It healed something inside them." }
-      ]}
+    const PHASES = [
+      { at: 0,   name: "polite",      speed: 0.22, dodge: 95,  interval: 3200, taunts: ["DO NOT PRESS", "SERIOUSLY, DON'T", "PLEASE DON'T", "NOT THAT ONE", "I'M JUST A BUTTON"] },
+      { at: 60,  name: "persistent",  speed: 0.30, dodge: 115, interval: 2500, taunts: ["STILL DON'T", "WHY ARE YOU STARING", "JUST ONE TAP? NO.", "I DARE YOU", "DON'T EVEN THINK ABOUT IT", "I CAN SEE YOU HOVERING"] },
+      { at: 120, name: "desperate",   speed: 0.40, dodge: 135, interval: 2000, taunts: ["PLEASE. I'M LONELY.", "I'LL DO ANYTHING", "CLICK ME. NO WAIT.", "I MADE YOU A COOKIE", "MY PARENTS NEVER CLICKED ME", "5 STARS IF YOU DON'T"] },
+      { at: 180, name: "unhinged",    speed: 0.52, dodge: 155, interval: 1600, taunts: ["PRESS IT!! NO!!!", "I DON'T KNOW WHAT I WANT", "EVERYONE PRESSES IT", "YOU'RE NOT SPECIAL", "I'M RUNNING OUT OF WORDS", "DO IT OR I SCREAM"] },
+      { at: 240, name: "final scam",  speed: 0.60, dodge: 170, interval: 1300, taunts: ["ALMOST THERE... DON'T", "I'LL HOLD STILL. PROMISE.", "THIS ONE IS A DECOY (IT ISN'T)", "YOU CAN'T LAST 60 MORE SECONDS", "TOTALLY SAFE TO CLICK", "ONE MINUTE. DON'T BLOW IT."] }
     ];
 
-    // --- state ---
-    let state = null;
-    let tickInterval = null;
-    let emergencyInterval = null;
-    let lastTicketIndex = -1;
-    let ticketDeck = [];
+    const DECOY_LABELS = [
+      "smash me", "totally safe", "not the real one", "free cookie",
+      "decoy #404", "delete me", "safe button", "definitely fine",
+      "press this instead", "extra points", "not suspicious at all"
+    ];
 
-    const timerEl = document.getElementById('timer');
-    const stabilityText = document.getElementById('stabilityText');
-    const stabilityBar = document.getElementById('stabilityBar');
-    const ratingText = document.getElementById('ratingText');
-    const ratingBar = document.getElementById('ratingBar');
-    const resolvedText = document.getElementById('resolvedText');
-    const fromText = document.getElementById('fromText');
-    const ticketText = document.getElementById('ticketText');
-    const ticketNote = document.getElementById('ticketNote');
-    const choicesEl = document.getElementById('choices');
-    const feedbackEl = document.getElementById('feedback');
-    const emergencyTag = document.getElementById('emergencyTag');
-    const emergencyTimerEl = document.getElementById('emergencyTimer');
+    const LOSS_RANKS = [
+      { max: 10,  rank: "ZERO SELF CONTROL", sub: "the button is embarrassed for you." },
+      { max: 60,  rank: "EASY TARGET", sub: "a five minute challenge and you folded immediately." },
+      { max: 180, rank: "JUST CURIOUS, HUH?", sub: "you said 'just to see what happens'. we all know what happened." },
+      { max: 290, rank: "SO CLOSE TO DIGNITY", sub: "you almost made it. the button is laughing." },
+      { max: 999, rank: "AT THE LAST SECOND", sub: "iconic. genuinely disrespectful to yourself." }
+    ];
+
+    const arena = document.getElementById('arena');
+    const theButton = document.getElementById('theButton');
+    const phaseBanner = document.getElementById('phaseBanner');
+    const fakeAlert = document.getElementById('fakeAlert');
     const startOverlay = document.getElementById('startOverlay');
     const endOverlay = document.getElementById('endOverlay');
-    const ticketArea = document.getElementById('ticketArea');
+    const logEl = document.getElementById('log');
+    const timerEl = document.getElementById('timer');
+    const phaseText = document.getElementById('phaseText');
+    const dodgeText = document.getElementById('dodgeText');
+    const smashText = document.getElementById('smashText');
+    const bestText = document.getElementById('bestText');
+    const soundBtn = document.getElementById('soundBtn');
 
-    function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+    let S = null;
+    let mainTimer = null;
+    let eventTimer = null;
+    let decoyTimer = null;
+    let tauntTimer = null;
+    let bannerTimer = null;
+    let alertTimer = null;
+    let audioCtx = null;
+    let soundOn = true;
+
+    function fmt(s) {
+      return Math.floor(s / 60) + ':' + String(Math.max(0, s % 60)).padStart(2, '0');
+    }
+
+    function say(msg) {
+      const d = document.createElement('div');
+      d.textContent = '> ' + msg;
+      logEl.appendChild(d);
+      while (logEl.children.length > 7) logEl.removeChild(logEl.firstChild);
+    }
+
+    function beep(freq, dur, type = 'sine', vol = 0.05) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function getBest() {
+      try { return Number(localStorage.getItem('msm-button-best') || 0); } catch (e) { return 0; }
+    }
+    function saveBest(v) {
+      try { if (v > getBest()) localStorage.setItem('msm-button-best', String(Math.round(v))); } catch (e) {}
+    }
+    function renderBest() {
+      const b = getBest();
+      bestText.textContent = b ? fmt(Math.min(300, b)) : '—';
+    }
+
+    function randomSpot(el, margin = 14) {
+      const aw = arena.clientWidth, ah = arena.clientHeight;
+      const bw = el.offsetWidth || 160, bh = el.offsetHeight || 56;
+      const x = margin + Math.random() * Math.max(10, aw - bw - margin * 2);
+      const y = 32 + Math.random() * Math.max(10, ah - bh - 46);
+      el.style.left = Math.round(x) + 'px';
+      el.style.top = Math.round(y) + 'px';
+    }
+
+    function currentPhase() {
+      const elapsed = 300 - S.timeLeft;
+      let p = PHASES[0];
+      for (const ph of PHASES) if (elapsed >= ph.at) p = ph;
+      return p;
+    }
+
+    function showBanner(text, ms = 2100) {
+      phaseBanner.textContent = text;
+      phaseBanner.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => phaseBanner.classList.remove('show'), ms);
+    }
+
+    function setButtonLook(mode) {
+      theButton.classList.remove('disguised', 'bait');
+      if (mode === 'disguised') {
+        theButton.classList.add('disguised');
+        theButton.textContent = 'decoy (safe)';
+        theButton.style.fontSize = '';
+      } else if (mode === 'bait') {
+        theButton.classList.add('bait');
+        theButton.textContent = 'PRESS ME FOR $1,000,000';
+      } else {
+        const p = currentPhase();
+        theButton.textContent = p.taunts[Math.floor(Math.random() * p.taunts.length)];
+        const scale = 0.85 + Math.random() * 0.5;
+        theButton.style.fontSize = (0.9 * scale) + 'rem';
       }
-      return a;
     }
 
-    function pickTicket() {
-      if (ticketDeck.length === 0) ticketDeck = shuffle(TICKETS.map((_, i) => i));
-      // avoid immediate repeat
-      if (ticketDeck.length > 1 && ticketDeck[0] === lastTicketIndex) {
-        const tmp = ticketDeck[0];
-        ticketDeck[0] = ticketDeck[1];
-        ticketDeck[1] = tmp;
+    function dodge(forced = false) {
+      if (!S || !S.running || S.frozen > 0) return;
+      randomSpot(theButton);
+      S.dodges += 1;
+      dodgeText.textContent = S.dodges;
+      if (forced || Math.random() < 0.25) {
+        say('button dodged. it is getting smug.');
+        beep(680, 0.04, 'square', 0.025);
       }
-      const idx = ticketDeck.shift();
-      lastTicketIndex = idx;
-      return TICKETS[idx];
     }
 
-    function fmtTime(s) {
-      const m = Math.floor(s / 60);
-      const sec = s % 60;
-      return m + ':' + String(sec).padStart(2, '0');
+    function spawnDecoy() {
+      if (!S || !S.running) return;
+      const active = arena.querySelectorAll('.decoy:not(.pop)').length;
+      if (active >= 3) return;
+      const used = new Set(Array.from(arena.querySelectorAll('.decoy:not(.pop)')).map(x => x.textContent));
+      const pool = DECOY_LABELS.filter(x => !used.has(x));
+      const d = document.createElement('button');
+      d.className = 'decoy';
+      d.textContent = (pool.length ? pool : DECOY_LABELS)[Math.floor(Math.random() * (pool.length || DECOY_LABELS.length))];
+      randomSpot(d, 20);
+      d.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!S || !S.running) return;
+        d.classList.add('pop');
+        S.smashed += 1;
+        smashText.textContent = S.smashed;
+        say('decoy smashed. it was not the real one. (' + S.smashed + ' total)');
+        beep(520 + Math.random() * 200, 0.07, 'triangle', 0.05);
+        setTimeout(() => d.remove(), 200);
+      });
+      arena.appendChild(d);
+      setTimeout(() => { if (d.isConnected && !d.classList.contains('pop')) d.remove(); }, 4200);
     }
 
-    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function fakeEvent() {
+      if (!S || !S.running) return;
+      const kind = Math.floor(Math.random() * 6);
+      if (kind === 0) {
+        // fake emergency countdown
+        let n = 3;
+        showBanner('MULTIVERSE COLLAPSING IN ' + n + '...', 800);
+        say('fake emergency detected. do not fall for it.');
+        beep(300, 0.12, 'sawtooth', 0.04);
+        const iv = setInterval(() => {
+          n -= 1;
+          if (n > 0) {
+            showBanner('MULTIVERSE COLLAPSING IN ' + n + '...', 800);
+            beep(340, 0.1, 'sawtooth', 0.04);
+          } else {
+            clearInterval(iv);
+            showBanner('PSYCH. DON\'T PRESS IT.', 1300);
+            say('it was a bluff. the multiverse is fine.');
+            beep(620, 0.12, 'triangle', 0.05);
+          }
+        }, 800);
+      } else if (kind === 1) {
+        // fake alert
+        fakeAlert.innerHTML = '<strong>⚠ SYSTEM WARNING</strong>multiverse integrity at 3%.<br>press the big button to resolve immediately.<button id="dismissFake">dismiss (coward)</button>';
+        fakeAlert.classList.remove('hidden');
+        say('a suspicious popup appeared. it is lying.');
+        beep(240, 0.15, 'sawtooth', 0.04);
+        document.getElementById('dismissFake').addEventListener('click', () => {
+          fakeAlert.classList.add('hidden');
+          say('you dismissed the fake alert. good.');
+        });
+        clearTimeout(alertTimer);
+        alertTimer = setTimeout(() => fakeAlert.classList.add('hidden'), 4200);
+      } else if (kind === 2) {
+        arena.classList.add('shake');
+        setTimeout(() => arena.classList.remove('shake'), 400);
+        say('the containment field shook. no reason. just vibes.');
+        beep(140, 0.2, 'sawtooth', 0.05);
+      } else if (kind === 3) {
+        setButtonLook('disguised');
+        say('the button is pretending to be a harmless decoy. careful.');
+        setTimeout(() => { if (S && S.running) setButtonLook('normal'); }, 3600);
+      } else if (kind === 4) {
+        S.frozen = 3;
+        theButton.textContent = "OK FINE, I'LL HOLD STILL 😈";
+        randomSpot(theButton);
+        say('the button froze in place. this is obviously a trap.');
+        beep(440, 0.1, 'square', 0.04);
+        setTimeout(() => {
+          S.frozen = 0;
+          if (S && S.running) setButtonLook('normal');
+        }, 3000);
+      } else {
+        setButtonLook('bait');
+        say('the button is offering you one million dollars. it is not real.');
+        beep(760, 0.08, 'triangle', 0.04);
+        setTimeout(() => { if (S && S.running) setButtonLook('normal'); }, 3200);
+      }
+      dodge();
+    }
 
     function renderHUD() {
-      timerEl.textContent = fmtTime(state.timeLeft);
-      timerEl.className = 'value' + (state.timeLeft <= 30 ? ' warn' : '');
-      stabilityText.textContent = Math.round(state.stability) + '%';
-      stabilityBar.style.width = clamp(state.stability, 0, 100) + '%';
-      const stabClass = state.stability > 60 ? 'good' : state.stability > 30 ? 'warn' : 'bad';
-      stabilityText.className = 'value ' + stabClass;
-      stabilityBar.style.background = state.stability > 60
-        ? 'linear-gradient(90deg, #2abf7a, #5ef2a8)'
-        : state.stability > 30
-          ? 'linear-gradient(90deg, #d6a63a, #ffd86a)'
-          : 'linear-gradient(90deg, #d6456a, #ff6a8a)';
-      const stars = (state.rating / 20).toFixed(1);
-      ratingText.textContent = stars + ' ★';
-      ratingText.className = 'value ' + (state.rating >= 60 ? 'good' : state.rating >= 35 ? '' : 'bad');
-      ratingBar.style.width = clamp(state.rating, 0, 100) + '%';
-      resolvedText.textContent = state.resolved;
+      timerEl.textContent = fmt(S.timeLeft);
+      timerEl.className = 'value' + (S.timeLeft <= 30 ? ' warn' : '');
+      const p = currentPhase();
+      phaseText.textContent = (PHASES.indexOf(p) + 1) + ' / 5 · ' + p.name;
+      dodgeText.textContent = S.dodges;
+      smashText.textContent = S.smashed;
     }
 
-    function clearEmergency() {
-      if (emergencyInterval) { clearInterval(emergencyInterval); emergencyInterval = null; }
-      emergencyTag.classList.remove('show');
-      emergencyTimerEl.textContent = '';
-      if (state) state.emergencyLeft = 0;
-    }
+    function endGame(won) {
+      if (!S || !S.running) return;
+      S.running = false;
+      clearInterval(mainTimer);
+      clearInterval(eventTimer);
+      clearInterval(decoyTimer);
+      clearInterval(tauntTimer);
+      clearTimeout(alertTimer);
+      fakeAlert.classList.add('hidden');
+      phaseBanner.classList.remove('show');
 
-    function showTicket() {
-      if (!state.running) return;
-      clearEmergency();
-      const t = pickTicket();
-      state.currentTicket = t;
-      fromText.textContent = t.from;
-      ticketText.textContent = t.text;
-      ticketNote.textContent = t.emergency ? 'this one is urgent. answer before the timer runs out.' : 'choose a response.';
-      feedbackEl.textContent = '';
-      feedbackEl.className = 'feedback';
-      choicesEl.innerHTML = '';
+      const survived = 300 - S.timeLeft;
+      saveBest(won ? 300 : survived);
+      renderBest();
 
-      t.options.forEach((opt, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice';
-        btn.innerHTML = '<span class="key">[' + (i + 1) + ']</span>' + escapeHtml(opt.label);
-        btn.addEventListener('click', () => answer(opt));
-        choicesEl.appendChild(btn);
-      });
+      const title = document.getElementById('endTitle');
+      const rank = document.getElementById('endRank');
+      const sub = document.getElementById('endRankSub');
+      const stats = document.getElementById('endStats');
 
-      if (t.emergency) {
-        state.emergencyLeft = 12;
-        emergencyTag.classList.add('show');
-        emergencyTimerEl.textContent = '(' + state.emergencyLeft + 's)';
-        emergencyInterval = setInterval(() => {
-          state.emergencyLeft -= 1;
-          emergencyTimerEl.textContent = '(' + state.emergencyLeft + 's)';
-          if (state.emergencyLeft <= 0) {
-            clearEmergency();
-            applyOutcome({ stability: -10, rating: -2, reply: "Too slow. The emergency solved itself. Badly." }, true);
-          }
-        }, 1000);
-      }
-    }
-
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    function answer(opt) {
-      if (!state.running) return;
-      clearEmergency();
-      applyOutcome(opt, false);
-    }
-
-    function applyOutcome(opt, wasTimeout) {
-      state.stability = clamp(state.stability + opt.stability, 0, 100);
-      state.rating = clamp(state.rating + opt.rating * 6, 0, 100);
-      state.resolved += 1;
-
-      const deltaParts = [];
-      if (opt.stability !== 0) deltaParts.push((opt.stability > 0 ? '+' : '') + opt.stability + ' stability');
-      if (opt.rating !== 0) deltaParts.push((opt.rating > 0 ? '+' : '') + opt.rating + ' rating');
-      const delta = deltaParts.length ? ' (' + deltaParts.join(', ') + ')' : '';
-
-      feedbackEl.textContent = (wasTimeout ? 'TIMEOUT: ' : '') + opt.reply + delta;
-      feedbackEl.className = 'feedback ' + (opt.stability >= 0 && opt.rating >= 0 ? 'good' : opt.stability < -5 ? 'bad' : 'warn');
-
-      renderHUD();
-
-      if (state.stability <= 0) {
-        endGame('collapse');
-        return;
-      }
-
-      // brief pause then next ticket
-      choicesEl.innerHTML = '';
-      ticketNote.textContent = 'loading next ticket...';
-      setTimeout(() => {
-        if (state.running) showTicket();
-      }, 1200);
-    }
-
-    function endGame(reason) {
-      state.running = false;
-      clearInterval(tickInterval);
-      clearEmergency();
-      ticketArea.classList.add('hidden');
-      endOverlay.classList.remove('hidden');
-
-      const stars = (state.rating / 20).toFixed(1);
-      let rank, sub;
-      if (reason === 'collapse') {
-        rank = 'MULTIVERSE COLLAPSED';
-        sub = 'you broke reality. impressive, honestly.';
-      } else if (state.rating >= 80 && state.stability >= 70) {
-        rank = 'EMPLOYEE OF THE VOID';
-        sub = 'promotion pending. the void is proud.';
-      } else if (state.rating >= 60 && state.stability >= 40) {
-        rank = 'CERTIFIED TICKET GOBLIN';
-        sub = 'not great. not terrible. solidly chaotic.';
-      } else if (state.rating >= 35) {
-        rank = 'BARELY EMPLOYED';
-        sub = 'hr is watching you. politely.';
+      if (won) {
+        title.textContent = 'you did not press it';
+        title.className = '';
+        if (S.smashed >= 25 && S.flinches <= 3) {
+          rank.textContent = 'BUTTON WHISPERER';
+          sub.textContent = 'you stared into the void and the void blinked first.';
+        } else if (S.flinches <= 5) {
+          rank.textContent = 'UNPRESSABLE';
+          sub.textContent = 'annoying, but deeply respected.';
+        } else if (S.flinches <= 15) {
+          rank.textContent = 'STILL UNPRESSED';
+          sub.textContent = 'sweaty. but victorious.';
+        } else {
+          rank.textContent = 'SURVIVED ON PRINCIPLE';
+          sub.textContent = 'you don\'t even like winning. you just hate being told what to do.';
+        }
+        beep(660, 0.15, 'triangle', 0.06);
+        setTimeout(() => beep(880, 0.25, 'triangle', 0.06), 150);
+        say('5:00 reached. you did not press it. the button is furious.');
       } else {
-        rank = 'FIRED INTO THE SUN';
-        sub = 'the sun is angrier now. this is your fault.';
+        title.textContent = 'multiverse breached';
+        title.className = 'lose';
+        const r = LOSS_RANKS.find(x => survived <= x.max) || LOSS_RANKS[4];
+        rank.textContent = r.rank;
+        sub.textContent = r.sub;
+        beep(300, 0.4, 'sawtooth', 0.07);
+        setTimeout(() => beep(150, 0.5, 'sawtooth', 0.07), 180);
+        say('YOU PRESSED IT. multiverse integrity: 0%.');
       }
 
-      document.getElementById('endRank').textContent = rank;
-      document.getElementById('endRankSub').textContent = sub;
-      document.getElementById('endSummary').innerHTML =
-        'shift ended: <strong>' + (reason === 'collapse' ? 'stability hit 0%' : '5:00 completed') + '</strong><br>' +
-        'tickets resolved: <strong>' + state.resolved + '</strong><br>' +
-        'final stability: <strong>' + Math.round(state.stability) + '%</strong><br>' +
-        'final rating: <strong>' + stars + ' ★</strong>';
+      stats.innerHTML =
+        'survived: <strong>' + fmt(survived) + '</strong> &middot; dodges: <strong>' + S.dodges + '</strong><br>' +
+        'decoys smashed: <strong>' + S.smashed + '</strong> &middot; flinches: <strong>' + S.flinches + '</strong><br>' +
+        'personal best: <strong>' + fmt(Math.min(300, getBest())) + '</strong>';
 
-      renderHUD();
+      endOverlay.classList.remove('hidden');
     }
 
     function startGame() {
-      clearInterval(tickInterval);
-      clearEmergency();
-      ticketDeck = shuffle(TICKETS.map((_, i) => i));
-      lastTicketIndex = -1;
-      state = {
-        timeLeft: 300,
-        stability: 100,
-        rating: 60,
-        resolved: 0,
-        running: true,
-        currentTicket: null,
-        emergencyLeft: 0
-      };
+      clearInterval(mainTimer); clearInterval(eventTimer); clearInterval(decoyTimer); clearInterval(tauntTimer);
+      clearTimeout(bannerTimer); clearTimeout(alertTimer);
+      arena.querySelectorAll('.decoy').forEach(d => d.remove());
+      fakeAlert.classList.add('hidden');
+      phaseBanner.classList.remove('show');
       startOverlay.classList.add('hidden');
       endOverlay.classList.add('hidden');
-      ticketArea.classList.remove('hidden');
+      theButton.classList.remove('hidden');
+      logEl.innerHTML = '';
+
+      S = { timeLeft: 300, running: true, dodges: 0, smashed: 0, flinches: 0, frozen: 0, phaseIdx: 0 };
       renderHUD();
-      showTicket();
-      tickInterval = setInterval(() => {
-        if (!state.running) return;
-        state.timeLeft -= 1;
-        if (state.timeLeft <= 0) {
-          state.timeLeft = 0;
-          renderHUD();
-          endGame('time');
-          return;
+      renderBest();
+      setButtonLook('normal');
+      randomSpot(theButton);
+      say('shift started. remember: DO NOT PRESS IT.');
+      showBanner('PHASE 1 · POLITE', 1600);
+      beep(520, 0.1, 'triangle', 0.05);
+
+      mainTimer = setInterval(() => {
+        if (!S || !S.running) return;
+        S.timeLeft -= 1;
+        if (S.timeLeft <= 0) { S.timeLeft = 0; renderHUD(); endGame(true); return; }
+        const p = currentPhase();
+        const idx = PHASES.indexOf(p);
+        if (idx !== S.phaseIdx) {
+          S.phaseIdx = idx;
+          showBanner('PHASE ' + (idx + 1) + ' · ' + p.name.toUpperCase(), 2100);
+          say('phase ' + (idx + 1) + ': the button is now ' + p.name + '.');
+          beep(420 + idx * 80, 0.14, 'square', 0.05);
+          setButtonLook('normal');
+          randomSpot(theButton);
         }
         renderHUD();
       }, 1000);
+
+      eventTimer = setInterval(() => {
+        const p = currentPhase();
+        fakeEvent();
+        eventTimer = setInterval(fakeEvent, Math.max(4200, p.interval * 3.4));
+      }, 6000);
+
+      decoyTimer = setInterval(spawnDecoy, 2400);
+      tauntTimer = setInterval(() => {
+        if (!S || !S.running) return;
+        if (S.frozen <= 0 && !theButton.classList.contains('disguised') && !theButton.classList.contains('bait')) {
+          const p = currentPhase();
+          theButton.textContent = p.taunts[Math.floor(Math.random() * p.taunts.length)];
+        }
+      }, 2600);
     }
 
-    document.getElementById('startBtn').addEventListener('click', startGame);
-    document.getElementById('restartBtn').addEventListener('click', startGame);
-
-    // allow keyboard 1-3
-    document.addEventListener('keydown', (e) => {
-      if (!state || !state.running) return;
-      const n = parseInt(e.key, 10);
-      if (n >= 1 && n <= 3) {
-        const btns = choicesEl.querySelectorAll('.choice');
-        if (btns[n - 1]) btns[n - 1].click();
+    // dodge when cursor gets close
+    arena.addEventListener('mousemove', (e) => {
+      if (!S || !S.running || S.frozen > 0) return;
+      const r = theButton.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist < currentPhase().dodge) {
+        const now = Date.now();
+        if (now - (S.lastDodge || 0) > 150) {
+          S.lastDodge = now;
+          dodge();
+        }
       }
     });
+
+    theButton.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (S && S.running) endGame(false);
+    });
+
+    arena.addEventListener('click', () => {
+      if (!S || !S.running) return;
+      S.flinches += 1;
+      say('you clicked empty space. the button is laughing at you. (' + S.flinches + ' flinches)');
+      beep(180, 0.06, 'square', 0.03);
+    });
+    fakeAlert.addEventListener('click', (e) => e.stopPropagation());
+
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = 'sound: ' + (soundOn ? 'on' : 'off');
+    });
+
+    document.getElementById('startBtn').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+    document.getElementById('restartBtn').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+    renderBest();
   </script>
 </body>
 </html>

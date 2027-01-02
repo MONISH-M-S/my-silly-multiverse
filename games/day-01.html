@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -66,7 +66,7 @@
       touch-action: none;
     }
     .arena::before {
-      content: "BUTTON CONTAINMENT UNIT · IT CAN SEE YOU";
+      content: "BUTTON CONTAINMENT UNIT Â· IT CAN SEE YOU";
       position: absolute; top: 12px; left: 14px;
       font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--dim);
       pointer-events: none;
@@ -243,7 +243,7 @@
     <p class="sub">a big red button that refuses to be pressed. it runs away, goes green when it's feeling extra evil, and ambushes the decoys. good luck. you're gonna need it, maybe.</p>
 
     <div class="hud">
-      <div class="stat"><div class="label">time left</div><div class="value" id="timer">5:00</div></div>
+      <div class="stat"><div class="label">time left</div><div class="value" id="timer">1:00</div></div>
       <div class="stat"><div class="label">button's mood</div><div class="value small" id="phaseText">polite (1/5)</div></div>
       <div class="stat"><div class="label">times it ran</div><div class="value" id="dodgeText">0</div></div>
       <div class="stat"><div class="label">ambushes</div><div class="value green" id="ambushText">0</div></div>
@@ -262,10 +262,10 @@
 
       <div class="overlay" id="startOverlay">
         <h2>okay, here's the deal</h2>
-        <p><strong>don't press the big red button.</strong> that's it. that's the whole game.<br>
+        <p><strong>don't press the big red button.</strong> last 60 seconds and you win.<br>
         it runs away from your cursor, and every so often it turns <strong>green</strong> and gets genuinely evil about it.<br>
-        the little <strong>green boxes</strong> are decoys you can smash — if you're fast. linger near one and the big button will jump in front of it.<br>
-        if you somehow do hit it, we're just gonna assume you're hacking.</p>
+        the little <strong>green boxes</strong> are decoys — smash them for points. but linger near one and the big button will jump in front of it.<br>
+        if you somehow do hit it... yeah, that's hacking.</p>
         <button class="btn" id="startBtn">i can resist</button>
       </div>
 
@@ -291,11 +291,11 @@
 
   <script>
     const PHASES = [
-      { at: 0,   name: "polite",     dodge: 180, taunts: ["don't press me", "seriously no", "i mean it", "nope", "stop looking at me", "i'm just a button"] },
-      { at: 60,  name: "clingy",     dodge: 230, taunts: ["still no", "why are you staring", "you're not sneaky", "i dare you", "too slow", "i can see your cursor"] },
-      { at: 120, name: "begging",    dodge: 280, taunts: ["please don't", "i'll do anything", "just one? no", "miss me", "okay try the green ones", "come back"] },
-      { at: 180, name: "unhinged",   dodge: 340, taunts: ["no yes no", "i don't know anymore", "leave me alone", "everyone tries", "you'll never catch me", "don't get cute"] },
-      { at: 240, name: "final scam", dodge: 400, taunts: ["almost there...", "i'll hold still 😈", "totally safe", "one minute left", "don't blow it now", "nice try"] }
+      { at: 0,  name: "polite",     dodge: 180, taunts: ["don't press me", "seriously no", "i mean it", "nope", "stop looking at me", "i'm just a button"] },
+      { at: 12, name: "clingy",     dodge: 230, taunts: ["still no", "why are you staring", "you're not sneaky", "i dare you", "too slow", "i can see your cursor"] },
+      { at: 24, name: "begging",    dodge: 280, taunts: ["please don't", "i'll do anything", "just one? no", "miss me", "okay try the green ones", "come back"] },
+      { at: 36, name: "unhinged",   dodge: 340, taunts: ["no yes no", "i don't know anymore", "leave me alone", "everyone tries", "you'll never catch me", "don't get cute"] },
+      { at: 48, name: "final scam", dodge: 400, taunts: ["almost there...", "i'll hold still", "totally safe", "ten seconds left", "don't blow it now", "nice try"] }
     ];
     const GREEN_TAUNTS = ["green means no", "don't even try", "literally impossible", "too slow", "this one's personal", "good luck"];
     const DECOY_LABELS = [
@@ -361,7 +361,7 @@
     }
     function renderBest() {
       const b = getBest();
-      bestText.textContent = b ? fmt(Math.min(300, b)) : '—';
+      bestText.textContent = b ? fmt(Math.min(60, b)) : '—';
     }
 
     function isGreen() { return !!(S && S.greenUntil && Date.now() < S.greenUntil); }
@@ -394,7 +394,7 @@
     }
 
     function currentPhase() {
-      const elapsed = 300 - S.timeLeft;
+      const elapsed = 60 - S.timeLeft;
       let p = PHASES[0];
       for (const ph of PHASES) if (elapsed >= ph.at) p = ph;
       return p;
@@ -419,7 +419,7 @@
     }
 
     function renderScore() {
-      const elapsed = 300 - S.timeLeft;
+      const elapsed = 60 - S.timeLeft;
       scoreTime.textContent = fmt(elapsed);
       scoreDecoys.textContent = S.smashed;
       dodgeText.textContent = S.dodges;
@@ -507,7 +507,7 @@
         let n = 3;
         showBanner('MULTIVERSE COLLAPSING IN ' + n + '...', 800);
         say('oh, "multiverse collapsing". yeah right, it\'s bluffing.');
-        beep(300, 0.12, 'sawtooth', 0.04);
+        beep(60, 0.12, 'sawtooth', 0.04);
         const iv = setInterval(() => {
           n -= 1;
           if (n > 0) {
@@ -515,13 +515,13 @@
             beep(340, 0.1, 'sawtooth', 0.04);
           } else {
             clearInterval(iv);
-            showBanner('PSYCH. STILL DON\'T.', 1300);
+            showBanner('PSYCH. STILL DON\'T.', 160);
             say('yep. bluff. the multiverse is fine, you\'re just stressed.');
             beep(620, 0.12, 'triangle', 0.05);
           }
         }, 800);
       } else if (kind === 1) {
-        fakeAlert.innerHTML = '<strong>⚠ TOTALLY LEGIT ALERT</strong>hey so the multiverse is at 3% and the only fix is pressing that big red button. please hurry.<button id="dismissFake">nope, not falling for it</button>';
+        fakeAlert.innerHTML = '<strong>âš  TOTALLY LEGIT ALERT</strong>hey so the multiverse is at 3% and the only fix is pressing that big red button. please hurry.<button id="dismissFake">nope, not falling for it</button>';
         fakeAlert.classList.remove('hidden');
         say('a very sketchy popup just showed up. it\'s lying.');
         document.getElementById('dismissFake').addEventListener('click', (e) => {
@@ -550,7 +550,7 @@
       fakeAlert.classList.add('hidden');
       phaseBanner.classList.remove('show');
 
-      const survived = 300 - S.timeLeft;
+      const survived = 60 - S.timeLeft;
       if (result !== 'hack') saveBest(survived);
       renderBest();
 
@@ -572,14 +572,14 @@
         title.className = '';
         rank.textContent = 'sitting duck';
         sub.textContent = 'you didn\'t smash a single decoy. the button is genuinely offended.';
-        say('five minutes and you didn\'t even touch a decoy. bold. kinda rude, honestly.');
+        say('a whole minute and you didn\'t even touch a decoy. bold. kinda rude, honestly.');
         beep(400, 0.2, 'sine', 0.04);
       } else {
         title.textContent = 'you did not press it';
         title.className = '';
         if (S.smashed >= 25 && S.flinches <= 3) {
           rank.textContent = 'button whisperer';
-          sub.textContent = 'you stared it down for five minutes and it never stood a chance.';
+          sub.textContent = 'you stared it down for a whole minute and it never stood a chance.';
         } else if (S.smashed >= 12) {
           rank.textContent = 'decoy demolitionist';
           sub.textContent = 'you smashed so many little green guys the big one is hiding.';
@@ -587,7 +587,7 @@
           rank.textContent = 'unpressable';
           sub.textContent = 'annoying, unpredictable, and weirdly respected.';
         }
-        say('five minutes. you actually did it. the button is gonna be insufferable about this tomorrow.');
+        say('60 seconds. you actually did it. the button is gonna be insufferable about this tomorrow.');
         beep(660, 0.15, 'triangle', 0.06);
         setTimeout(() => beep(880, 0.25, 'triangle', 0.06), 150);
       }
@@ -595,7 +595,7 @@
       stats.innerHTML =
         'survived: <strong>' + fmt(survived) + '</strong> &middot; little guys smashed: <strong>' + S.smashed + '</strong><br>' +
         'times it ran: <strong>' + S.dodges + '</strong> &middot; ambushes: <strong>' + S.ambushes + '</strong><br>' +
-        'best run so far: <strong>' + fmt(Math.min(300, getBest())) + '</strong>';
+        'best run so far: <strong>' + fmt(Math.min(60, getBest())) + '</strong>';
 
       endOverlay.classList.remove('hidden');
     }
@@ -611,13 +611,13 @@
       theButton.classList.remove('hidden', 'green');
       logEl.innerHTML = '';
 
-      S = { timeLeft: 300, running: true, dodges: 0, smashed: 0, ambushes: 0, flinches: 0, phaseIdx: 0, greenUntil: 0, lastDodge: 0, lastAmbush: 0 };
+      S = { timeLeft: 60, running: true, dodges: 0, smashed: 0, ambushes: 0, flinches: 0, phaseIdx: 0, greenUntil: 0, lastDodge: 0, lastAmbush: 0 };
       lastCursor = null;
       renderScore(); renderBest();
       setLook('normal');
       place(theButton, randomSpot().x, randomSpot().y);
       say('alright. go easy on it. or don\'t. it\'s a button.');
-      showBanner('PHASE 1 · POLITE', 1600);
+      showBanner('PHASE 1 Â· POLITE', 1600);
       beep(520, 0.1, 'triangle', 0.05);
 
       decoyTimer = setInterval(spawnDecoy, 1900);
@@ -637,7 +637,7 @@
           if (!isGreen()) setLook('normal');
         }
         // green mode every ~22 seconds
-        const elapsed = 300 - S.timeLeft;
+        const elapsed = 60 - S.timeLeft;
         if (elapsed > 0 && elapsed % 22 === 0 && !isGreen()) startGreenMode();
         renderScore();
       }, 1000);
@@ -706,3 +706,6 @@
   </script>
 </body>
 </html>
+
+
+

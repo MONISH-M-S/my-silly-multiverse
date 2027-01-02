@@ -286,7 +286,7 @@
       <div class="log" id="log"><div>okay, it's just sitting there. don't get cocky.</div></div>
     </div>
 
-    <div class="small">your score is how long you lasted plus how many little green guys you smashed. sitting still technically works, but everyone will know.</div>
+    <div class="small">your score is how long you lasted plus how many little green guys you smashed. on phone, drag your finger around to chase it. sitting still technically works, but everyone will know.</div>
   </div>
 
   <script>
@@ -680,6 +680,18 @@
 
     arena.addEventListener('pointermove', (e) => reactToCursor(e.clientX, e.clientY, false, e.target));
     arena.addEventListener('pointerdown', (e) => reactToCursor(e.clientX, e.clientY, true, e.target), true);
+    // touch fallback for phones
+    arena.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      e.preventDefault();
+      reactToCursor(t.clientX, t.clientY, false, e.target);
+    }, { passive: false });
+    arena.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      reactToCursor(t.clientX, t.clientY, true, e.target);
+    }, { passive: true });
 
     // if a click still lands on the button, that's hacking
     theButton.addEventListener('click', (e) => {
